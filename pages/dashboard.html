@@ -1285,6 +1285,63 @@
         }
       }
 
+      /* ── LOADING OVERLAY ── */
+      #loadingOverlay {
+        position: fixed;
+        inset: 0;
+        background: var(--paper);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        gap: 24px;
+        transition: opacity 0.4s ease, visibility 0.4s ease;
+      }
+      #loadingOverlay.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .loading-spinner {
+        width: 64px;
+        height: 64px;
+        border: 4px solid var(--border);
+        border-top-color: var(--y);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+      .loading-text {
+        font-family: "Lora", serif;
+        font-size: 18px;
+        color: var(--ink);
+        font-weight: 500;
+      }
+      .loading-subtext {
+        font-size: 13px;
+        color: var(--muted);
+        text-align: center;
+        max-width: 280px;
+      }
+      .loading-progress {
+        width: 200px;
+        height: 4px;
+        background: var(--border);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 8px;
+      }
+      .loading-progress-fill {
+        width: 0%;
+        height: 100%;
+        background: var(--grad);
+        border-radius: 4px;
+        transition: width 0.3s ease;
+      }
+
       /* ── GRÁFICA TARDANZAS ── */
       .tardanza-chart-wrap {
         position: relative;
@@ -1560,6 +1617,13 @@
     </style>
   </head>
   <body>
+    <div id="loadingOverlay" aria-busy="true" aria-label="Cargando dashboard">
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <div class="loading-text">Cargando tu dashboard</div>
+      <div class="loading-subtext">Obteniendo tus datos de asistencia y rendimiento…</div>
+      <div class="loading-progress"><div class="loading-progress-fill" id="loadingProgress"></div></div>
+    </div>
+
     <div class="bg-orb o1"></div>
     <div class="bg-orb o2"></div>
 
@@ -2353,6 +2417,12 @@
           // 4. Calcular estadísticas completas (replicando Code.gs / Excel)
           await calcularYRenderizarEstadisticas(data);
 
+          // Ocultar loading overlay con animación suave
+          const loadingOverlay = document.getElementById("loadingOverlay");
+          if (loadingOverlay) {
+            loadingOverlay.classList.add("hidden");
+          }
+
           // 5. Poblar selector de asamblea para feedback (después de cargar asambleas)
           const asambleasParaFeedback = await cargarAsambleas();
           const select = document.getElementById("feedbackAsambleaSelect");
@@ -2387,6 +2457,9 @@
         } catch (err) {
           console.error("Error cargarDashboard:", err);
           toast("Error de conexión con el servidor.", "err");
+          // Ocultar loading overlay también en caso de error
+          const loadingOverlay = document.getElementById("loadingOverlay");
+          if (loadingOverlay) loadingOverlay.classList.add("hidden");
         }
       }
 
