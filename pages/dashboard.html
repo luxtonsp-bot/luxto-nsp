@@ -475,38 +475,125 @@
       }
       .trayectoria-pines {
         margin-top: 18px;
-        padding-top: 16px;
+        padding-top: 18px;
         border-top: 1px solid var(--border);
       }
       .trayectoria-pines-title {
-        margin-bottom: 10px;
-        color: var(--muted);
-        font-size: 11px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
+        color: #766b5d;
+        font-size: 12px;
         font-weight: 800;
-        letter-spacing: 1.3px;
+        letter-spacing: 1.1px;
         text-transform: uppercase;
+      }
+      .trayectoria-pines-title::before {
+        content: "✦";
+        display: grid;
+        width: 23px;
+        height: 23px;
+        place-items: center;
+        border: 1px solid rgba(196, 112, 58, 0.2);
+        border-radius: 8px;
+        background: linear-gradient(145deg, #fff5d8, #fffaf0);
+        color: var(--o);
+        font-size: 13px;
       }
       .trayectoria-pines-list {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 11px;
       }
       .trayectoria-pin {
+        --pin-accent: #568b67;
+        --pin-soft: #f0f7ef;
+        position: relative;
         display: inline-flex;
         align-items: center;
-        gap: 7px;
-        padding: 7px 12px;
-        border: 1px solid rgba(196, 112, 58, 0.22);
-        border-radius: 100px;
-        background: linear-gradient(135deg, #fffaf0, #fff);
+        gap: 10px;
+        min-height: 60px;
+        padding: 8px 16px 8px 9px;
+        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--pin-accent) 24%, white);
+        border-radius: 16px 16px 16px 6px;
+        background: linear-gradient(135deg, #fff 5%, var(--pin-soft));
         color: var(--ink2);
-        font-size: 13px;
-        font-weight: 700;
-        box-shadow: 0 3px 10px rgba(28, 24, 20, 0.06);
+        box-shadow:
+          0 4px 12px rgba(28, 24, 20, 0.055),
+          inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        transition:
+          transform var(--t),
+          box-shadow var(--t),
+          border-color var(--t);
+      }
+      .trayectoria-pin::before {
+        position: absolute;
+        top: 12px;
+        bottom: 12px;
+        left: 0;
+        width: 3px;
+        border-radius: 0 4px 4px 0;
+        background: var(--pin-accent);
+        content: "";
+      }
+      .trayectoria-pin:nth-child(4n + 2) {
+        --pin-accent: #bd8a21;
+        --pin-soft: #fff8e4;
+      }
+      .trayectoria-pin:nth-child(4n + 3) {
+        --pin-accent: #4a8fa8;
+        --pin-soft: #edf7fa;
+      }
+      .trayectoria-pin:nth-child(4n) {
+        --pin-accent: #a56d91;
+        --pin-soft: #fbf0f6;
+      }
+      .trayectoria-pin:hover {
+        transform: translateY(-3px);
+        border-color: color-mix(in srgb, var(--pin-accent) 48%, white);
+        box-shadow:
+          0 9px 20px rgba(28, 24, 20, 0.1),
+          0 0 0 3px color-mix(in srgb, var(--pin-accent) 10%, transparent);
+      }
+      .trayectoria-pin-icon-wrap {
+        display: grid;
+        flex: 0 0 42px;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border: 2px solid white;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 32% 25%,
+          color-mix(in srgb, var(--pin-accent) 20%, white),
+          var(--pin-soft) 72%
+        );
+        box-shadow:
+          0 0 0 1px color-mix(in srgb, var(--pin-accent) 32%, white),
+          0 3px 7px color-mix(in srgb, var(--pin-accent) 16%, transparent);
       }
       .trayectoria-pin-icon {
-        font-size: 16px;
+        font-size: 21px;
         line-height: 1;
+      }
+      .trayectoria-pin-label {
+        color: var(--ink2);
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.1px;
+        white-space: nowrap;
+      }
+      .trayectoria-pin-caption {
+        display: block;
+        margin-top: 2px;
+        color: var(--pin-accent);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        line-height: 1.2;
+        text-transform: uppercase;
       }
       .trayectoria-pines-empty {
         color: var(--muted);
@@ -2562,11 +2649,22 @@
         pines.forEach(({ icon, label }) => {
           const pin = document.createElement("span");
           pin.className = "trayectoria-pin";
+          const iconoWrap = document.createElement("span");
+          iconoWrap.className = "trayectoria-pin-icon-wrap";
           const icono = document.createElement("span");
           icono.className = "trayectoria-pin-icon";
           icono.setAttribute("aria-hidden", "true");
           icono.textContent = icon;
-          pin.append(icono, document.createTextNode(label));
+          iconoWrap.appendChild(icono);
+          const texto = document.createElement("span");
+          const titulo = document.createElement("span");
+          titulo.className = "trayectoria-pin-label";
+          titulo.textContent = label;
+          const caption = document.createElement("span");
+          caption.className = "trayectoria-pin-caption";
+          caption.textContent = "Logro alcanzado";
+          texto.append(titulo, caption);
+          pin.append(iconoWrap, texto);
           container.appendChild(pin);
         });
       }
