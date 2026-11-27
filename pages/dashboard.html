@@ -33,223 +33,12 @@
       referrerpolicy="no-referrer"
     >
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-    <script>
-      // OrbitControls UMD fallback - se expone como THREE.OrbitControls
-      (function () {
-        if (typeof THREE !== 'undefined' && !THREE.OrbitControls) {
-          console.warn('OrbitControls no disponible como global, usando versión inline simplificada');
-          THREE.OrbitControls = class OrbitControls {
-            constructor(camera, domElement) {
-              this.camera = camera;
-              this.domElement = domElement;
-              this.enabled = true;
-              this.enableDamping = true;
-              this.dampingFactor = 0.05;
-              this.enablePan = false;
-              this.minDistance = 1.5;
-              this.maxDistance = 5;
-              this.autoRotate = true;
-              this.autoRotateSpeed = 0.8;
-              this.target = new THREE.Vector3(0, 0.2, 0);
-              
-              this._spherical = new THREE.Spherical();
-              this._sphericalDelta = new THREE.Spherical();
-              this._scale = 1;
-              this._panOffset = new THREE.Vector3();
-              this._rotateStart = new THREE.Vector2();
-              this._rotateEnd = new THREE.Vector2();
-              this._rotateDelta = new THREE.Vector2();
-              this._panStart = new THREE.Vector2();
-              this._panEnd = new THREE.Vector2();
-              this._panDelta = new THREE.Vector2();
-              this._zoomStart = new THREE.Vector2();
-              this._zoomEnd = new THREE.Vector2();
-              this._zoomDelta = new THREE.Vector2();
-              this._state = -1;
-              this._STATE = { NONE: -1, ROTATE: 0, DOLLY: 1, PAN: 2, TOUCH_ROTATE: 3, TOUCH_PAN: 4, TOUCH_DOLLY_PAN: 5 };
-              this._EPS = 0.000001;
-              
-              this._bindMethods();
-              this._addEventListeners();
-            }
-            _bindMethods() {
-              this._onMouseDown = this._onMouseDown.bind(this);
-              this._onMouseMove = this._onMouseMove.bind(this);
-              this._onMouseUp = this._onMouseUp.bind(this);
-              this._onWheel = this._onWheel.bind(this);
-              this._onTouchStart = this._onTouchStart.bind(this);
-              this._onTouchMove = this._onTouchMove.bind(this);
-              this._onTouchEnd = this._onTouchEnd.bind(this);
-              this._onContextMenu = this._onContextMenu.bind(this);
-            }
-            _addEventListeners() {
-              this.domElement.addEventListener('mousedown', this._onMouseDown);
-              this.domElement.addEventListener('wheel', this._onWheel, { passive: false });
-              this.domElement.addEventListener('touchstart', this._onTouchStart, { passive: false });
-              this.domElement.addEventListener('touchend', this._onTouchEnd);
-              this.domElement.addEventListener('touchmove', this._onTouchMove, { passive: false });
-              this.domElement.addEventListener('contextmenu', this._onContextMenu);
-            }
-            _removeEventListeners() {
-              this.domElement.removeEventListener('mousedown', this._onMouseDown);
-              this.domElement.removeEventListener('wheel', this._onWheel);
-              this.domElement.removeEventListener('touchstart', this._onTouchStart);
-              this.domElement.removeEventListener('touchend', this._onTouchEnd);
-              this.domElement.removeEventListener('touchmove', this._onTouchMove);
-              this.domElement.removeEventListener('contextmenu', this._onContextMenu);
-              document.removeEventListener('mousemove', this._onMouseMove);
-              document.removeEventListener('mouseup', this._onMouseUp);
-              document.removeEventListener('touchmove', this._onTouchMove);
-              document.removeEventListener('touchend', this._onTouchEnd);
-            }
-            _onMouseDown(event) {
-              if (!this.enabled) return;
-              event.preventDefault();
-              switch (event.button) {
-                case 0: this._state = this._STATE.ROTATE; this._rotateStart.set(event.clientX, event.clientY); break;
-                case 1: this._state = this._STATE.DOLLY; this._zoomStart.set(event.clientX, event.clientY); break;
-                case 2: this._state = this._STATE.PAN; this._panStart.set(event.clientX, event.clientY); break;
-              }
-              if (this._state !== this._STATE.NONE) {
-                document.addEventListener('mousemove', this._onMouseMove);
-                document.addEventListener('mouseup', this._onMouseUp);
-              }
-            }
-            _onMouseMove(event) {
-              if (!this.enabled) return;
-              event.preventDefault();
-              switch (this._state) {
-                case this._STATE.ROTATE:
-                  this._rotateEnd.set(event.clientX, event.clientY);
-                  this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart);
-                  this._rotateLeft(2 * Math.PI * this._rotateDelta.x / this.domElement.clientHeight);
-                  this._rotateUp(2 * Math.PI * this._rotateDelta.y / this.domElement.clientHeight);
-                  this._rotateStart.copy(this._rotateEnd);
-                  this.update();
-                  break;
-                case this._STATE.DOLLY:
-                  this._zoomEnd.set(event.clientX, event.clientY);
-                  this._zoomDelta.subVectors(this._zoomEnd, this._zoomStart);
-                  if (this._zoomDelta.y > 0) this._dollyIn(this._getZoomScale());
-                  else if (this._zoomDelta.y < 0) this._dollyOut(this._getZoomScale());
-                  this._zoomStart.copy(this._zoomEnd);
-                  this.update();
-                  break;
-                case this._STATE.PAN:
-                  this._panEnd.set(event.clientX, event.clientY);
-                  this._panDelta.subVectors(this._panEnd, this._panStart);
-                  this._pan(this._panDelta.x, this._panDelta.y);
-                  this._panStart.copy(this._panEnd);
-                  this.update();
-                  break;
-              }
-            }
-            _onMouseUp() {
-              this._state = this._STATE.NONE;
-              document.removeEventListener('mousemove', this._onMouseMove);
-              document.removeEventListener('mouseup', this._onMouseUp);
-            }
-            _onWheel(event) {
-              if (!this.enabled) return;
-              event.preventDefault();
-              if (event.deltaY < 0) this._dollyOut(this._getZoomScale());
-              else if (event.deltaY > 0) this._dollyIn(this._getZoomScale());
-              this.update();
-            }
-            _onTouchStart(event) {
-              if (!this.enabled) return;
-              switch (event.touches.length) {
-                case 1: this._state = this._STATE.TOUCH_ROTATE; this._rotateStart.set(event.touches[0].pageX, event.touches[0].pageY); break;
-                case 2: this._state = this._STATE.TOUCH_DOLLY_PAN; 
-                  const dx = event.touches[0].pageX - event.touches[1].pageX;
-                  const dy = event.touches[0].pageY - event.touches[1].pageY;
-                  this._zoomStart.set(0, Math.sqrt(dx * dx + dy * dy));
-                  this._panStart.set((event.touches[0].pageX + event.touches[1].pageX) / 2, (event.touches[0].pageY + event.touches[1].pageY) / 2);
-                  break;
-              }
-            }
-            _onTouchMove(event) {
-              if (!this.enabled) return;
-              event.preventDefault();
-              switch (event.touches.length) {
-                case 1:
-                  this._rotateEnd.set(event.touches[0].pageX, event.touches[0].pageY);
-                  this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart);
-                  this._rotateLeft(2 * Math.PI * this._rotateDelta.x / this.domElement.clientHeight);
-                  this._rotateUp(2 * Math.PI * this._rotateDelta.y / this.domElement.clientHeight);
-                  this._rotateStart.copy(this._rotateEnd);
-                  this.update();
-                  break;
-                case 2:
-                  const dx = event.touches[0].pageX - event.touches[1].pageX;
-                  const dy = event.touches[0].pageY - event.touches[1].pageY;
-                  this._zoomEnd.set(0, Math.sqrt(dx * dx + dy * dy));
-                  this._zoomDelta.subVectors(this._zoomEnd, this._zoomStart);
-                  if (this._zoomDelta.y > 0) this._dollyOut(this._getZoomScale());
-                  else if (this._zoomDelta.y < 0) this._dollyIn(this._getZoomScale());
-                  this._panEnd.set((event.touches[0].pageX + event.touches[1].pageX) / 2, (event.touches[0].pageY + event.touches[1].pageY) / 2);
-                  this._panDelta.subVectors(this._panEnd, this._panStart);
-                  this._pan(this._panDelta.x, this._panDelta.y);
-                  this._panStart.copy(this._panEnd);
-                  this.update();
-                  break;
-              }
-            }
-            _onTouchEnd() {
-              this._state = this._STATE.NONE;
-            }
-            _onContextMenu(event) { event.preventDefault(); }
-            _rotateLeft(angle) { this._sphericalDelta.theta -= angle; }
-            _rotateUp(angle) { this._sphericalDelta.phi -= angle; }
-            _pan(deltaX, deltaY) {
-              const offset = new THREE.Vector3();
-              const element = this.domElement;
-              if (this.camera.isPerspectiveCamera) {
-                const position = this.camera.position;
-                offset.copy(position).sub(this.target);
-                const targetDistance = offset.length();
-                targetDistance *= Math.tan((this.camera.fov / 2) * Math.PI / 180.0);
-                this._panLeft(2 * deltaX * targetDistance / element.clientHeight, this.camera.matrix);
-                this._panUp(2 * deltaY * targetDistance / element.clientHeight, this.camera.matrix);
-              }
-            }
-            _panLeft(distance, matrix) { const v = new THREE.Vector3(); v.setFromMatrixColumn(matrix, 0); v.multiplyScalar(-distance); this._panOffset.add(v); }
-            _panUp(distance, matrix) { const v = new THREE.Vector3(); v.setFromMatrixColumn(matrix, 1); v.multiplyScalar(distance); this._panOffset.add(v); }
-            _dollyIn(dollyScale) { this._scale /= dollyScale; }
-            _dollyOut(dollyScale) { this._scale *= dollyScale; }
-            _getZoomScale() { return Math.pow(0.95, 1); }
-            update() {
-              const position = this.camera.position;
-              const offset = new THREE.Vector3().copy(position).sub(this.target);
-              this._spherical.setFromVector3(offset);
-              if (this.autoRotate && this._state === this._STATE.NONE) { this._rotateLeft(this.autoRotateSpeed * 0.001); }
-              this._spherical.theta += this._sphericalDelta.theta;
-              this._spherical.phi += this._sphericalDelta.phi;
-              this._spherical.phi = Math.max(this._EPS, Math.min(Math.PI - this._EPS, this._spherical.phi));
-              // makeSafe doesn't exist, clamp manually
-              this._spherical.theta = Math.max(-Math.PI, Math.min(Math.PI, this._spherical.theta));
-              this._spherical.radius *= this._scale;
-              this._spherical.radius = Math.max(this.minDistance, Math.min(this.maxDistance, this._spherical.radius));
-              this.target.add(this._panOffset);
-              offset.setFromSpherical(this._spherical);
-              position.copy(this.target).add(offset);
-              this.camera.lookAt(this.target);
-              if (this.enableDamping) {
-                this._sphericalDelta.theta *= (1 - this.dampingFactor);
-                this._sphericalDelta.phi *= (1 - this.dampingFactor);
-                this._panOffset.multiplyScalar(1 - this.dampingFactor);
-              } else {
-                this._sphericalDelta.set(0, 0, 0);
-                this._panOffset.set(0, 0, 0);
-              }
-              this._scale = 1;
-              return true;
-            }
-            dispose() { this._removeEventListeners(); }
-          };
-        }
-      })();
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "../assets/vendor/three.module.js"
+      }
+    }
     </script>
     <style>
       :root {
@@ -3955,6 +3744,7 @@
       let pin3DResizeHandler = null;
       let pin3DLoaded = false;
       let pin3DLoaderPromise = null;
+      let pin3DCanvas = null;
 
       // Cargar Three.js y dependencias como módulos ES (vendorizados)
       async function ensureThreeLoaded() {
@@ -4043,11 +3833,12 @@
         }
         pin3DScene = null;
         pin3DCamera = null;
+        pin3DCanvas = null;
       }
 
       async function initPin3DViewer(iconType, color, gradient) {
-        const canvas = document.getElementById("pin3DCanvas");
-        if (!canvas) {
+        pin3DCanvas = document.getElementById("pin3DCanvas");
+        if (!pin3DCanvas) {
           console.error("pin3DCanvas not found");
           return;
         }
@@ -4063,7 +3854,7 @@
 
         // Esperar a que el canvas tenga dimensiones reales
         const waitForSize = () => {
-          const rect = canvas.getBoundingClientRect();
+          const rect = pin3DCanvas.getBoundingClientRect();
           if (rect.width > 0 && rect.height > 0) {
             console.log("Canvas size ready:", rect.width, rect.height);
             setupThree(rect.width, rect.height, iconType, color, gradient);
@@ -4080,7 +3871,7 @@
           console.log("Setting up Three.js with size:", width, height);
 
           // Renderer
-          pin3DRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+          pin3DRenderer = new THREE.WebGLRenderer({ canvas: pin3DCanvas, antialias: true, alpha: true });
           pin3DRenderer.setSize(width, height);
           pin3DRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
           pin3DRenderer.shadowMap.enabled = true;
@@ -4104,7 +3895,7 @@
           pin3DCamera.position.set(0, 0.3, 2.2);
 
           // Controls (OrbitControls con damping, límites de inclinación)
-          pin3DControls = new THREE.OrbitControls(pin3DCamera, canvas);
+          pin3DControls = new THREE.OrbitControls(pin3DCamera, pin3DCanvas);
           pin3DControls.enableDamping = true;
           pin3DControls.dampingFactor = 0.05;
           pin3DControls.enablePan = false;
@@ -4185,7 +3976,7 @@
 
           // Resize handler
           pin3DResizeHandler = () => {
-            const r = canvas.getBoundingClientRect();
+            const r = pin3DCanvas.getBoundingClientRect();
             if (r.width > 0 && r.height > 0) {
               pin3DCamera.aspect = r.width / r.height;
               pin3DCamera.updateProjectionMatrix();
