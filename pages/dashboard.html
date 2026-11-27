@@ -332,7 +332,8 @@
         grid-template-columns: auto 1fr auto;
         gap: 28px;
         align-items: center;
-        background: white;
+        background: linear-gradient(115deg, #fff 45%, #fff9e9);
+        border: 1px solid rgba(232, 226, 212, 0.9);
         border-radius: 24px;
         padding: 32px;
         margin-bottom: 28px;
@@ -349,6 +350,7 @@
         border: 3px solid var(--y);
         background: var(--border);
         display: block;
+        box-shadow: 0 0 0 6px rgba(245, 197, 24, 0.1);
         transition: transform var(--t);
       }
       .perfil-foto:hover {
@@ -419,6 +421,96 @@
       .badge-generacion {
         background: rgba(74, 143, 168, 0.1);
         color: var(--b);
+      }
+
+      .trayectoria-card {
+        background: white;
+        border: 1px solid rgba(232, 226, 212, 0.8);
+        border-radius: 20px;
+        padding: 24px 28px;
+        margin-bottom: 28px;
+        box-shadow: var(--shadow);
+      }
+      .trayectoria-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .trayectoria-eyebrow {
+        color: var(--o);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.8px;
+        text-transform: uppercase;
+      }
+      .trayectoria-title {
+        margin-top: 3px;
+        font-family: "Lora", serif;
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .trayectoria-date {
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .trayectoria-time {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+        text-align: right;
+      }
+      .trayectoria-time-label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .trayectoria-time-value {
+        color: var(--o-dark, #a35a28);
+        font-family: "Lora", serif;
+        font-size: 22px;
+        font-weight: 600;
+      }
+      .trayectoria-pines {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+      }
+      .trayectoria-pines-title {
+        margin-bottom: 10px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+      }
+      .trayectoria-pines-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .trayectoria-pin {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 12px;
+        border: 1px solid rgba(196, 112, 58, 0.22);
+        border-radius: 100px;
+        background: linear-gradient(135deg, #fffaf0, #fff);
+        color: var(--ink2);
+        font-size: 13px;
+        font-weight: 700;
+        box-shadow: 0 3px 10px rgba(28, 24, 20, 0.06);
+      }
+      .trayectoria-pin-icon {
+        font-size: 16px;
+        line-height: 1;
+      }
+      .trayectoria-pines-empty {
+        color: var(--muted);
+        font-size: 13px;
       }
 
       .perfil-ig {
@@ -641,14 +733,60 @@
       }
 
       /* ── SECCIONES ── */
+      .dashboard-section {
+        margin-top: 42px;
+      }
+      .dashboard-section-heading {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr);
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .dashboard-section-number {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid rgba(196, 112, 58, 0.16);
+        border-radius: 13px;
+        background: rgba(245, 197, 24, 0.13);
+        color: var(--o);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+      }
+      .dashboard-section-title {
+        color: var(--ink);
+        font-family: "Lora", serif;
+        font-size: clamp(20px, 2.5vw, 25px);
+        font-weight: 600;
+        line-height: 1.2;
+      }
+      .dashboard-section-desc {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
       .section-row {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 20px;
-        margin-bottom: 20px;
+        margin-bottom: 0;
+      }
+      .attendance-grid {
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      }
+      .participation-grid {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      }
+      .gaming-grid {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
       }
       .card {
         background: white;
+        border: 1px solid rgba(232, 226, 212, 0.85);
         border-radius: 20px;
         padding: 28px;
         box-shadow: var(--shadow);
@@ -659,6 +797,19 @@
       }
       .card:hover {
         box-shadow: var(--shadow-lg);
+      }
+      .dashboard-section > .nota-hero {
+        margin-bottom: 16px;
+      }
+      .dashboard-section .stats-grid {
+        margin-bottom: 0;
+      }
+      .dashboard-section .card {
+        height: 100%;
+        border-radius: 22px;
+      }
+      .dashboard-section .card-title {
+        margin-bottom: 22px;
       }
       .card-title {
         font-family: "Lora", serif;
@@ -701,6 +852,69 @@
         font-size: 15px;
         font-weight: 700;
         color: var(--ink);
+      }
+
+      .feedback-field {
+        max-width: 720px;
+        margin-bottom: 18px;
+      }
+      .feedback-field label {
+        margin-bottom: 8px;
+      }
+      .feedback-select-wrap {
+        position: relative;
+      }
+      .feedback-select-wrap::after {
+        position: absolute;
+        top: 50%;
+        right: 18px;
+        width: 9px;
+        height: 9px;
+        border-right: 2px solid var(--o);
+        border-bottom: 2px solid var(--o);
+        content: "";
+        pointer-events: none;
+        transform: translateY(-70%) rotate(45deg);
+      }
+      #feedbackAsambleaSelect {
+        width: 100%;
+        appearance: none;
+        padding: 14px 48px 14px 16px;
+        border: 1.5px solid var(--border);
+        border-radius: 14px;
+        background: linear-gradient(135deg, #fff, #fffdf8);
+        color: var(--ink);
+        font: 600 14px "Inter", sans-serif;
+        box-shadow: 0 5px 16px rgba(28, 24, 20, 0.06);
+        cursor: pointer;
+        transition:
+          border-color var(--t),
+          box-shadow var(--t),
+          transform var(--t);
+      }
+      #feedbackAsambleaSelect:hover {
+        border-color: rgba(196, 112, 58, 0.45);
+        box-shadow: 0 8px 20px rgba(28, 24, 20, 0.09);
+      }
+      #feedbackAsambleaSelect:focus-visible {
+        border-color: var(--o);
+        outline: 3px solid rgba(196, 112, 58, 0.15);
+        outline-offset: 2px;
+      }
+      #feedbackAsambleaSelect:disabled {
+        background: #f3f0e9;
+        color: var(--muted);
+        cursor: not-allowed;
+      }
+      #feedbackAsambleaSelect option {
+        background: white;
+        color: var(--ink);
+      }
+      .feedback-hint {
+        margin-top: 7px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
       }
 
       /* Voz del miembro — sugerencias */
@@ -903,11 +1117,22 @@
         .stats-grid {
           grid-template-columns: 1fr 1fr;
         }
+        .dashboard-section {
+          margin-top: 34px;
+        }
         .section-row {
           grid-template-columns: 1fr;
         }
         .perfil-header {
           grid-template-columns: auto 1fr;
+        }
+        .trayectoria-header {
+          flex-direction: column;
+          gap: 12px;
+        }
+        .trayectoria-time {
+          align-items: flex-start;
+          text-align: left;
         }
         .perfil-ig {
           display: none;
@@ -931,6 +1156,35 @@
         }
         .perfil-nombre {
           font-size: 22px;
+        }
+        .trayectoria-card {
+          padding: 20px;
+        }
+        .trayectoria-time-value {
+          font-size: 20px;
+        }
+        .dashboard-section-heading {
+          grid-template-columns: 36px minmax(0, 1fr);
+          gap: 10px;
+        }
+        .dashboard-section-number {
+          width: 34px;
+          height: 34px;
+          border-radius: 11px;
+        }
+        .dashboard-section-desc {
+          font-size: 12px;
+        }
+        .dashboard-section .card {
+          padding: 20px;
+        }
+        .ranking-global-card {
+          padding: 22px;
+        }
+        .ranking-global-header {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 12px;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -1110,6 +1364,11 @@
         position: relative;
         overflow: hidden;
       }
+      .dashboard-section .ranking-global-card {
+        display: flex;
+        height: 100%;
+        flex-direction: column;
+      }
       .ranking-global-card::before {
         content: "";
         position: absolute;
@@ -1143,10 +1402,16 @@
       }
       .ranking-global-list {
         display: flex;
+        flex: 1;
         flex-direction: column;
         gap: 8px;
         position: relative;
         z-index: 1;
+      }
+      .ranking-loading {
+        padding: 20px;
+        color: rgba(255, 255, 255, 0.6);
+        text-align: center;
       }
       .ranking-global-item {
         display: flex;
@@ -1338,232 +1603,288 @@
         </a>
       </div>
 
-      <!-- ── HERO: NOTA DE RENDIMIENTO ── -->
-      <div class="nota-hero reveal">
-        <div class="gauge">
-          <svg class="gauge-svg" viewBox="0 0 170 170">
-            <circle class="gauge-track" cx="85" cy="85" r="72"></circle>
-            <circle
-              class="gauge-fill"
-              id="gaugeArc"
-              cx="85"
-              cy="85"
-              r="72"
-            ></circle>
-          </svg>
-          <div class="gauge-center">
-            <span class="gauge-num" id="notaNum">—</span>
-            <span class="gauge-max">/ 20</span>
-          </div>
-        </div>
-        <div class="nota-txt">
-          <div class="nota-eyebrow">Nota de rendimiento</div>
-          <div class="nota-title" id="notaTitle">
-            Tu constancia este trimestre
-          </div>
-          <p class="nota-msg" id="notaMsg">
-            Tu nota combina asistencia y puntualidad. Cada sábado que llegas a
-            tiempo, sube. 🤍
-          </p>
-          <span class="nota-chip" id="notaChip">📊 Calculando…</span>
-        </div>
-      </div>
-
-      <!-- ── STATS GRID ── -->
-      <div class="stats-grid">
-        <div class="stat-card asistencias reveal">
-          <div class="stat-ico">✅</div>
-          <div class="stat-valor" id="statAsist">—</div>
-          <div class="stat-label">Asistencias</div>
-        </div>
-        <div class="stat-card tardanzas reveal">
-          <div class="stat-ico">⏰</div>
-          <div class="stat-valor" id="statTard">—</div>
-          <div class="stat-label">Tardanzas</div>
-        </div>
-        <div class="stat-card faltas reveal">
-          <div class="stat-ico">❌</div>
-          <div class="stat-valor" id="statFaltas">—</div>
-          <div class="stat-label">Faltas</div>
-        </div>
-        <div class="stat-card fidelidad reveal">
-          <div class="stat-ico">🔥</div>
-          <div class="stat-valor" id="statFidel">—</div>
-          <div class="stat-label">Fidelidad</div>
-          <div class="fidelidad-bar-wrap">
-            <div class="fidelidad-bar-bg">
-              <div class="fidelidad-bar-fill" id="fidelBarFill"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ── RESUMEN + SUGERENCIA ── -->
-      <div class="section-row">
-        <div class="card reveal">
-          <div class="card-title">
-            <span class="card-title-ico">📊</span> Resumen de asistencia
-          </div>
-          <div class="resumen-items">
-            <div class="resumen-item">
-              <span class="resumen-item-label">Total de asambleas</span
-              ><span class="resumen-item-val" id="rTotal">—</span>
-            </div>
-            <div class="resumen-item">
-              <span class="resumen-item-label">Asistencias</span
-              ><span class="resumen-item-val" id="rAsist">—</span>
-            </div>
-            <div class="resumen-item">
-              <span class="resumen-item-label">Tardanzas</span
-              ><span class="resumen-item-val" id="rTardanzas">—</span>
-            </div>
-            <div class="resumen-item">
-              <span class="resumen-item-label">Promedio de retraso</span
-              ><span class="resumen-item-val" id="rRetraso">—</span>
-            </div>
-            <div class="resumen-item">
-              <span class="resumen-item-label">Última asistencia</span
-              ><span class="resumen-item-val" id="rUltima">—</span>
-            </div>
-            <div class="resumen-item">
-              <span class="resumen-item-label">Estado actual</span
-              ><span class="resumen-item-val" id="rEstado">—</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card reveal">
-          <div class="card-title">
-            <span class="card-title-ico">💬</span> Sugiere un tema
-          </div>
-          <div class="textarea-group">
-            <textarea
-              id="txtSugerencia"
-              placeholder="¿Qué tema te gustaría tratar en la próxima asamblea? Escríbelo aquí…"
-            ></textarea>
-            <button class="btn-enviar" onclick="enviarSugerencia()" type="button">
-              Enviar sugerencia →
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- ── FEEDBACK ESTRELLAS ── -->
-      <div class="card reveal">
-        <div class="card-title">⭐ ¿Cómo estuvo la asamblea?</div>
-        <div class="field" style="margin-bottom:12px;">
-          <label for="feedbackAsambleaSelect">Asamblea <span style="color:var(--o)">*</span></label>
-          <select id="feedbackAsambleaSelect" required>
-            <option value="">Selecciona una asamblea…</option>
-          </select>
-        </div>
-        <div class="stars">
-          <span class="star" onclick="selectStar(1)">☆</span>
-          <span class="star" onclick="selectStar(2)">☆</span>
-          <span class="star" onclick="selectStar(3)">☆</span>
-          <span class="star" onclick="selectStar(4)">☆</span>
-          <span class="star" onclick="selectStar(5)">☆</span>
-        </div>
-        <div class="textarea-group">
-          <textarea
-            id="txtFeedback"
-            placeholder="Cuéntanos qué te gustó o qué podríamos mejorar (opcional)…"
-          ></textarea>
-          <button class="btn-enviar" onclick="enviarFeedback()" type="button">
-            Enviar feedback →
-          </button>
-        </div>
-      </div>
-
-      <!-- ── GRÁFICA TARDANZAS POR FECHA ── -->
-      <div class="card reveal" style="margin-top: 32px">
-        <div class="card-title">
-          <span class="card-title-ico">📈</span> Historial de tardanzas
-        </div>
-        <div class="tardanza-chart-controls">
-          <span class="tardanza-trim-label">Filtrar por trimestre:</span>
-          <select
-            class="tardanza-trim-select"
-            id="tardanzaTrimSelect"
-            onchange="renderTardanzaChart()"
-          >
-            <option value="">Todos</option>
-            <option value="T1">Trimestre 1</option>
-            <option value="T2">Trimestre 2</option>
-            <option value="T3">Trimestre 3</option>
-            <option value="T4">Trimestre 4</option>
-          </select>
-        </div>
-        <div class="tardanza-chart-wrap">
-          <canvas id="tardanzaChart"></canvas>
-          <div class="chart-empty" id="tardanzaEmpty" style="display: none">
-            <span class="chart-empty-icon">📊</span>
-            <span>No hay datos de tardanzas para mostrar</span>
-          </div>
-        </div>
-        <div class="tardanza-legend">
-          <div class="tardanza-legend-item">
-            <span
-              class="tardanza-legend-dot"
-              style="background: rgba(46, 158, 107, 0.8)"
-            ></span>
-            ≤ 5 min (puntual)
-          </div>
-          <div class="tardanza-legend-item">
-            <span
-              class="tardanza-legend-dot"
-              style="background: rgba(212, 136, 26, 0.8)"
-            ></span>
-            6–10 min
-          </div>
-          <div class="tardanza-legend-item">
-            <span
-              class="tardanza-legend-dot"
-              style="background: rgba(217, 64, 64, 0.8)"
-            ></span>
-            &gt; 10 min
-          </div>
-        </div>
-      </div>
-
-      <!-- ── KAHOOT HISTORIAL ── -->
-      <div class="card reveal" style="margin-top: 32px">
-        <div class="card-title">
-          <span class="card-title-ico">🎮</span> Mi historial de KAHOOTs
-        </div>
-        <div class="kahoot-historial-grid" id="kahootHistorialGrid">
-          <div class="kahoot-empty">
-            <span class="kahoot-empty-icon">🎮</span>
-            <p>No has participado en KAHOOTs aún</p>
-            <p style="font-size: 13px; margin-top: 4px">
-              Cuando finalices un KAHOOT, aparecerá aquí tu detalle
+      <section class="trayectoria-card reveal" aria-labelledby="trayectoriaTitle">
+        <div class="trayectoria-header">
+          <div>
+            <div class="trayectoria-eyebrow">Tu recorrido</div>
+            <h2 class="trayectoria-title" id="trayectoriaTitle">Tu camino en el grupo</h2>
+            <p class="trayectoria-date" id="fechaPrimeraAsamblea">
+              Primera asamblea registrada: —
             </p>
           </div>
+          <div class="trayectoria-time">
+            <span class="trayectoria-time-label">Tiempo en el grupo</span>
+            <strong class="trayectoria-time-value" id="tiempoGrupo">—</strong>
+          </div>
         </div>
-      </div>
+        <div class="trayectoria-pines">
+          <div class="trayectoria-pines-title">Pines de permanencia</div>
+          <div
+            class="trayectoria-pines-list"
+            id="perfilPines"
+            aria-live="polite"
+          >
+            <span class="trayectoria-pines-empty">Calculando tus pines…</span>
+          </div>
+        </div>
+      </section>
 
-      <!-- ── RANKING GLOBAL ── -->
-      <div class="card reveal" style="margin-top: 20px">
-        <div class="ranking-global-card">
-          <div class="ranking-global-header">
-            <div class="ranking-global-title">🏆 Ranking Global Anual</div>
-            <div class="ranking-global-mypos" id="myGlobalPos">
-              Mi posición: —
+      <section class="dashboard-section" aria-labelledby="rendimientoTitle">
+        <div class="dashboard-section-heading">
+          <span class="dashboard-section-number" aria-hidden="true">01</span>
+          <div>
+            <h2 class="dashboard-section-title" id="rendimientoTitle">Tu rendimiento</h2>
+            <p class="dashboard-section-desc">Un resumen de tu asistencia y puntualidad.</p>
+          </div>
+        </div>
+        <div class="nota-hero reveal">
+          <div class="gauge">
+            <svg class="gauge-svg" viewBox="0 0 170 170">
+              <circle class="gauge-track" cx="85" cy="85" r="72"></circle>
+              <circle
+                class="gauge-fill"
+                id="gaugeArc"
+                cx="85"
+                cy="85"
+                r="72"
+              ></circle>
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-num" id="notaNum">—</span>
+              <span class="gauge-max">/ 20</span>
             </div>
           </div>
-          <div class="ranking-global-list" id="rankingGlobalList">
-            <div
-              style="
-                text-align: center;
-                color: rgba(255, 255, 255, 0.6);
-                padding: 20px;
-              "
-            >
-              Cargando ranking...
+          <div class="nota-txt">
+            <div class="nota-eyebrow">Nota de rendimiento</div>
+            <div class="nota-title" id="notaTitle">
+              Tu constancia este trimestre
+            </div>
+            <p class="nota-msg" id="notaMsg">
+              Tu nota combina asistencia y puntualidad. Cada sábado que llegas a
+              tiempo, sube. 🤍
+            </p>
+            <span class="nota-chip" id="notaChip">📊 Calculando…</span>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card asistencias reveal">
+            <div class="stat-ico">✅</div>
+            <div class="stat-valor" id="statAsist">—</div>
+            <div class="stat-label">Asistencias</div>
+          </div>
+          <div class="stat-card tardanzas reveal">
+            <div class="stat-ico">⏰</div>
+            <div class="stat-valor" id="statTard">—</div>
+            <div class="stat-label">Tardanzas</div>
+          </div>
+          <div class="stat-card faltas reveal">
+            <div class="stat-ico">❌</div>
+            <div class="stat-valor" id="statFaltas">—</div>
+            <div class="stat-label">Faltas</div>
+          </div>
+          <div class="stat-card fidelidad reveal">
+            <div class="stat-ico">🔥</div>
+            <div class="stat-valor" id="statFidel">—</div>
+            <div class="stat-label">Fidelidad</div>
+            <div class="fidelidad-bar-wrap">
+              <div class="fidelidad-bar-bg">
+                <div class="fidelidad-bar-fill" id="fidelBarFill"></div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="asistenciaTitle">
+        <div class="dashboard-section-heading">
+          <span class="dashboard-section-number" aria-hidden="true">02</span>
+          <div>
+            <h2 class="dashboard-section-title" id="asistenciaTitle">Tu asistencia</h2>
+            <p class="dashboard-section-desc">Consulta tu resumen y el detalle de tus tardanzas.</p>
+          </div>
+        </div>
+        <div class="section-row attendance-grid">
+          <div class="card reveal">
+            <div class="card-title">
+              <span class="card-title-ico">📊</span> Resumen de asistencia
+            </div>
+            <div class="resumen-items">
+              <div class="resumen-item">
+                <span class="resumen-item-label">Asambleas evaluadas este año</span
+                ><span class="resumen-item-val" id="rTotal">—</span>
+              </div>
+              <div class="resumen-item">
+                <span class="resumen-item-label">Asambleas desde tu primera asistencia</span
+                ><span class="resumen-item-val" id="rTotalHistorico">—</span>
+              </div>
+              <div class="resumen-item">
+                <span class="resumen-item-label">Asistencias</span
+                ><span class="resumen-item-val" id="rAsist">—</span>
+              </div>
+              <div class="resumen-item">
+                <span class="resumen-item-label">Tardanzas</span
+                ><span class="resumen-item-val" id="rTardanzas">—</span>
+              </div>
+              <div class="resumen-item">
+                <span class="resumen-item-label">Promedio de retraso</span
+                ><span class="resumen-item-val" id="rRetraso">—</span>
+              </div>
+              <div class="resumen-item">
+                <span class="resumen-item-label">Última asistencia</span
+                ><span class="resumen-item-val" id="rUltima">—</span>
+              </div>
+              <div class="resumen-item">
+                <span class="resumen-item-label">Estado actual</span
+                ><span class="resumen-item-val" id="rEstado">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="card reveal">
+            <div class="card-title">
+              <span class="card-title-ico">📈</span> Historial de tardanzas
+            </div>
+            <div class="tardanza-chart-controls">
+              <span class="tardanza-trim-label">Filtrar por trimestre:</span>
+              <select
+                class="tardanza-trim-select"
+                id="tardanzaTrimSelect"
+                onchange="renderTardanzaChart()"
+              >
+                <option value="">Todos</option>
+                <option value="T1">Trimestre 1</option>
+                <option value="T2">Trimestre 2</option>
+                <option value="T3">Trimestre 3</option>
+                <option value="T4">Trimestre 4</option>
+              </select>
+            </div>
+            <div class="tardanza-chart-wrap">
+              <canvas id="tardanzaChart"></canvas>
+              <div class="chart-empty" id="tardanzaEmpty" style="display: none">
+                <span class="chart-empty-icon">📊</span>
+                <span>No hay datos de tardanzas para mostrar</span>
+              </div>
+            </div>
+            <div class="tardanza-legend">
+              <div class="tardanza-legend-item">
+                <span
+                  class="tardanza-legend-dot"
+                  style="background: rgba(46, 158, 107, 0.8)"
+                ></span>
+                ≤ 5 min (puntual)
+              </div>
+              <div class="tardanza-legend-item">
+                <span
+                  class="tardanza-legend-dot"
+                  style="background: rgba(212, 136, 26, 0.8)"
+                ></span>
+                6–10 min
+              </div>
+              <div class="tardanza-legend-item">
+                <span
+                  class="tardanza-legend-dot"
+                  style="background: rgba(217, 64, 64, 0.8)"
+                ></span>
+                &gt; 10 min
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="participacionTitle">
+        <div class="dashboard-section-heading">
+          <span class="dashboard-section-number" aria-hidden="true">03</span>
+          <div>
+            <h2 class="dashboard-section-title" id="participacionTitle">Participa</h2>
+            <p class="dashboard-section-desc">Comparte ideas y cuéntanos cómo viviste la asamblea.</p>
+          </div>
+        </div>
+        <div class="section-row participation-grid">
+          <div class="card reveal">
+            <div class="card-title">
+              <span class="card-title-ico">💬</span> Sugiere un tema
+            </div>
+            <div class="textarea-group">
+              <textarea
+                id="txtSugerencia"
+                placeholder="¿Qué tema te gustaría tratar en la próxima asamblea? Escríbelo aquí…"
+              ></textarea>
+              <button class="btn-enviar" onclick="enviarSugerencia()" type="button">
+                Enviar sugerencia →
+              </button>
+            </div>
+          </div>
+          <div class="card reveal">
+            <div class="card-title">⭐ ¿Cómo estuvo la asamblea?</div>
+            <div class="feedback-field">
+              <label for="feedbackAsambleaSelect">Asamblea <span style="color:var(--o)">*</span></label>
+              <div class="feedback-select-wrap">
+                <select id="feedbackAsambleaSelect" required>
+                  <option value="">Elige una asamblea registrada…</option>
+                </select>
+              </div>
+              <p class="feedback-hint">
+                Elige la reunión que quieres evaluar. Se muestran primero las más recientes, con su tema y fecha.
+              </p>
+            </div>
+            <div class="stars">
+              <span class="star" onclick="selectStar(1)">☆</span>
+              <span class="star" onclick="selectStar(2)">☆</span>
+              <span class="star" onclick="selectStar(3)">☆</span>
+              <span class="star" onclick="selectStar(4)">☆</span>
+              <span class="star" onclick="selectStar(5)">☆</span>
+            </div>
+            <div class="textarea-group">
+              <textarea
+                id="txtFeedback"
+                placeholder="Cuéntanos qué te gustó o qué podríamos mejorar (opcional)…"
+              ></textarea>
+              <button class="btn-enviar" onclick="enviarFeedback()" type="button">
+                Enviar feedback →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="kahootTitle">
+        <div class="dashboard-section-heading">
+          <span class="dashboard-section-number" aria-hidden="true">04</span>
+          <div>
+            <h2 class="dashboard-section-title" id="kahootTitle">Tus KAHOOTs</h2>
+            <p class="dashboard-section-desc">Revisa tus participaciones y el ranking global anual.</p>
+          </div>
+        </div>
+        <div class="section-row gaming-grid">
+          <div class="card reveal">
+            <div class="card-title">
+              <span class="card-title-ico">🎮</span> Mi historial de KAHOOTs
+            </div>
+            <div class="kahoot-historial-grid" id="kahootHistorialGrid">
+              <div class="kahoot-empty">
+                <span class="kahoot-empty-icon">🎮</span>
+                <p>No has participado en KAHOOTs aún</p>
+                <p style="font-size: 13px; margin-top: 4px">
+                  Cuando finalices un KAHOOT, aparecerá aquí tu detalle
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="ranking-global-card reveal">
+            <div class="ranking-global-header">
+              <div class="ranking-global-title">🏆 Ranking Global Anual</div>
+              <div class="ranking-global-mypos" id="myGlobalPos">
+                Mi posición: —
+              </div>
+            </div>
+            <div class="ranking-global-list" id="rankingGlobalList">
+              <div class="ranking-loading">
+                Cargando ranking...
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <div id="toast"></div>
@@ -1604,6 +1925,13 @@
         getTopRankingGlobal,
       } from "../assets/js/asamblea-engine.js";
       import { getAnnualEvaluationAssemblies } from "../assets/js/attendance-scoring.js";
+      import {
+        calculateMembershipDuration,
+        formatMembershipDuration,
+        getLimaDateString,
+        getTenureMilestones,
+        toDateOnlyString,
+      } from "../assets/js/member-tenure.js";
 
       const firebaseConfig = {
         apiKey: "AIzaSyDLl5CLvdaSzZ_K6VXrlJzm4VvN9HQouJo",
@@ -1942,18 +2270,30 @@
           const asambleasParaFeedback = await cargarAsambleas();
           const select = document.getElementById("feedbackAsambleaSelect");
           if (select) {
-            const hoyISO = new Date().toISOString().split("T")[0];
+            const hoyISO = getLimaDateString();
             // Filtrar asambleas con hayAsamblea=true y fecha <= hoy
             const opciones = asambleasParaFeedback
-              .filter(a => a.hayAsamblea === true && a.fecha && a.fecha <= hoyISO)
+              .filter(a => a.fecha && a.fecha <= hoyISO)
               .sort((x, y) => y.fecha.localeCompare(x.fecha)); // más reciente primero
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = opciones.length
+              ? "Elige una asamblea registrada…"
+              : "Todavía no hay asambleas registradas";
+            select.replaceChildren(placeholder);
+            select.disabled = opciones.length === 0;
             opciones.forEach(a => {
               const opt = document.createElement("option");
               opt.value = a.fecha;
-              // Mostrar fecha + hora si existe
-              const fechaFmt = new Date(a.fecha + "T00:00:00").toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" });
+              const fechaFmt = new Intl.DateTimeFormat("es-PE", {
+                timeZone: "UTC",
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              }).format(new Date(`${a.fecha}T12:00:00Z`));
               const hora = a.horaInicio ? ` · ${a.horaInicio}` : "";
-              opt.textContent = `${fechaFmt}${hora}`;
+              opt.textContent = `${a.titulo || "Asamblea"} · ${fechaFmt}${hora}`;
               select.appendChild(opt);
             });
           }
@@ -1976,12 +2316,20 @@
               const out = [];
               snap.forEach((d) => {
                 const a = d.data();
-                if (a.hayAsamblea === true && a.fecha)
+                const fecha = toDateOnlyString(a.fecha) || toDateOnlyString(d.id);
+                if (a.hayAsamblea === true && fecha) {
                   out.push({
                     id: d.id,
-                    fecha: a.fecha,
-                    horaInicio: a.horaInicio,
+                    fecha,
+                    horaInicio: typeof a.horaInicio === "string" ? a.horaInicio : "",
+                    titulo:
+                      typeof a.tema?.titulo === "string"
+                        ? a.tema.titulo.trim()
+                        : typeof a.titulo === "string"
+                          ? a.titulo.trim()
+                          : "",
                   });
+                }
               });
               out.sort((x, y) => x.fecha.localeCompare(y.fecha));
               return out;
@@ -2032,12 +2380,44 @@
           // --- 4.1 Asambleas con reunión (cacheadas) ---
           const asambleasValidas = await cargarAsambleas();
           const asistenciasMap = await leerAsistenciasMiembro(idsAsistencia);
+          const hoyISO = getLimaDateString();
+          const primeraAsistenciaRegistrada = [...asistenciasMap.keys()].sort()[0];
+          const fechaPrimeraAsamblea =
+            toDateOnlyString(memberData.fechaPrimeraAsamblea) ||
+            primeraAsistenciaRegistrada;
+          const fechaInicioGrupo =
+            fechaPrimeraAsamblea ||
+            toDateOnlyString(memberData.fechaIngresoGrupo);
+          const duracionGrupo = fechaInicioGrupo
+            ? calculateMembershipDuration(fechaInicioGrupo, hoyISO)
+            : null;
+          const asambleasDesdeInicio = fechaInicioGrupo
+            ? asambleasValidas.filter(
+                (asamblea) =>
+                  asamblea.fecha >= fechaInicioGrupo && asamblea.fecha <= hoyISO,
+              ).length
+            : null;
+
+          document.getElementById("tiempoGrupo").textContent =
+            formatMembershipDuration(duracionGrupo);
+          document.getElementById("fechaPrimeraAsamblea").textContent =
+            fechaInicioGrupo
+              ? `${
+                  fechaPrimeraAsamblea
+                    ? "Primera asamblea registrada"
+                    : "Fecha de ingreso registrada"
+                }: ${fechaInicioGrupo.split("-").reverse().join("/")}`
+              : "Primera asamblea registrada: sin fecha";
+          document.getElementById("rTotalHistorico").textContent =
+            asambleasDesdeInicio ?? "—";
+          renderPinesPermanencia(duracionGrupo);
 
           // Empezar la evaluación anual en la primera asamblea a la que asistió.
           const asambleasEvaluadas = getAnnualEvaluationAssemblies(
             asambleasValidas,
             asistenciasMap,
-            memberData.fechaIngresoGrupo || memberData.fechaPrimeraAsamblea,
+            fechaInicioGrupo,
+            new Date(`${hoyISO}T12:00:00Z`),
           );
           const totalAsambleas = asambleasEvaluadas.length;
 
@@ -2162,6 +2542,33 @@
             toast("Error calculando estadísticas.", "err");
           }
         }
+      }
+
+      function renderPinesPermanencia(duracion) {
+        const container = document.getElementById("perfilPines");
+        container.replaceChildren();
+        const pines = duracion ? getTenureMilestones(duracion.totalMonths) : [];
+
+        if (pines.length === 0) {
+          const mensaje = document.createElement("span");
+          mensaje.className = "trayectoria-pines-empty";
+          mensaje.textContent = duracion
+            ? "Tu primer pin llega al cumplir 6 meses en el grupo."
+            : "Aún no hay una fecha de primera asamblea registrada.";
+          container.appendChild(mensaje);
+          return;
+        }
+
+        pines.forEach(({ icon, label }) => {
+          const pin = document.createElement("span");
+          pin.className = "trayectoria-pin";
+          const icono = document.createElement("span");
+          icono.className = "trayectoria-pin-icon";
+          icono.setAttribute("aria-hidden", "true");
+          icono.textContent = icon;
+          pin.append(icono, document.createTextNode(label));
+          container.appendChild(pin);
+        });
       }
 
       /* ── Cargar y renderizar historial de tardanzas (desde asistencia, NO attendance_log) ── */
