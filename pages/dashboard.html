@@ -4077,6 +4077,7 @@
           const scale = 0.95 / maxDim; // 95% del radio de la base
           iconGroup.scale.setScalar(scale);
         }
+        // Re-centrar después de escalar
         iconGroup.position.y = 0.05;
         group.add(iconGroup);
 
@@ -4090,15 +4091,28 @@
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
         
+        // Si el modelo está vacío o muy pequeño, usar defaults
+        if (size.x === 0 || size.y === 0 || size.z === 0) {
+          pin3DCamera.position.set(0, 0.15, 2.2);
+          pin3DControls.target.set(0, 0.15, 0);
+          pin3DControls.minDistance = 1.2;
+          pin3DControls.maxDistance = 4;
+          pin3DControls.update();
+          return;
+        }
+        
         const maxDim = Math.max(size.x, size.y, size.z);
         const fov = pin3DCamera.fov * (Math.PI / 180);
         let distance = maxDim / (2 * Math.tan(fov / 2));
-        distance *= 1.3; // Margen extra
+        distance *= 1.5; // Margen extra más generoso
+        
+        // Clamp distance to reasonable range
+        distance = Math.max(1.5, Math.min(distance, 5));
         
         pin3DCamera.position.set(center.x, center.y, center.z + distance);
         pin3DControls.target.copy(center);
-        pin3DControls.minDistance = distance * 0.5;
-        pin3DControls.maxDistance = distance * 3;
+        pin3DControls.minDistance = distance * 0.4;
+        pin3DControls.maxDistance = distance * 4;
         pin3DControls.update();
       }
 
