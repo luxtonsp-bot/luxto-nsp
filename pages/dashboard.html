@@ -1342,6 +1342,41 @@
         transition: width 0.3s ease;
       }
 
+      /* ── LOADING OVERLAY RESPONSIVE ── */
+      @media (max-width: 480px) {
+        #loadingOverlay {
+          gap: 18px;
+          padding: 20px;
+        }
+        .loading-spinner {
+          width: 52px;
+          height: 52px;
+          border-width: 3px;
+        }
+        .loading-text {
+          font-size: 16px;
+        }
+        .loading-subtext {
+          font-size: 12px;
+          max-width: 240px;
+        }
+        .loading-progress {
+          width: 180px;
+        }
+      }
+      @media (max-width: 360px) {
+        .loading-spinner {
+          width: 44px;
+          height: 44px;
+        }
+        .loading-text {
+          font-size: 15px;
+        }
+        .loading-progress {
+          width: 160px;
+        }
+      }
+
       /* ── GRÁFICA TARDANZAS ── */
       .tardanza-chart-wrap {
         position: relative;
