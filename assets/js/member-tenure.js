@@ -127,10 +127,10 @@ export function getTenureMilestones(totalMonths) {
   if (totalMonths >= 6) {
     milestones.push({
       id: 'salt',
-      icon: 'seed', // reutiliza la key 'seed' en PIN_ICONS
+      icon: 'seed',
       label: 'Sal de la Tierra',
       subtitle: '6 meses',
-      color: '#F5C518', // Dorado Luxto
+      color: '#F5C518',
       gradient: 'linear-gradient(135deg, #FFF9C4 0%, #F5C518 50%, #C4703A 100%)',
       glow: 'rgba(245, 197, 24, 0.5)'
     });
@@ -140,7 +140,7 @@ export function getTenureMilestones(totalMonths) {
   if (totalMonths >= 12) {
     milestones.push({
       id: 'light',
-      icon: 'star', // reutiliza la key 'star'
+      icon: 'star',
       label: 'Luz del Mundo',
       subtitle: '1 año',
       color: '#F5C518',
@@ -221,372 +221,167 @@ export function getTenureMilestones(totalMonths) {
   return milestones;
 }
 
-// SVG Icons para cada tipo de pin — Estilo ENAMEL PIN CATÓLICO (símbolos de Mateo 5:13-16)
+// SVG Icons para cada tipo de pin — Estilo limpio, moderno, consistente (inspirado en fintech-icons-argentina)
 export const PIN_ICONS = {
-  // 6 meses — Sal de la Tierra: salero de cerámica con granos de sal brillando
+  // 6 meses — Sal de la Tierra (Mateo 5:13)
   seed: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="saltEnamel" x1="0%" y1="100%" x2="0%" y2="0%">
-        <stop offset="0%" stop-color="#FFFFFF"/>
-        <stop offset="30%" stop-color="#F5F5F5"/>
-        <stop offset="70%" stop-color="#E8E8E8"/>
-        <stop offset="100%" stop-color="#D0D0D0"/>
-      </linearGradient>
-      <linearGradient id="saltMetal" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#FFE082"/>
-        <stop offset="50%" stop-color="#F5C518"/>
-        <stop offset="100%" stop-color="#C4703A"/>
-      </linearGradient>
-      <radialGradient id="saltGlow" cx="50%" cy="20%" r="60%">
-        <stop offset="0%" stop-color="#FFF9C4" stop-opacity="0.5"/>
-        <stop offset="100%" stop-color="#F5C518" stop-opacity="0"/>
-      </linearGradient>
-      <radialGradient id="saltGloss" cx="30%" cy="30%" r="70%">
-        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.8"/>
-        <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.2"/>
-        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="grainGloss" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
-        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <!-- Glow trasero dorado -->
-    <ellipse cx="24" cy="28" rx="16" ry="10" fill="url(#saltGlow)"/>
-    <!-- Cuerpo del salero (cerámica blanca esmaltada) -->
-    <path d="M14 40 L12 18 C12 14 14 12 18 12 H30 C34 12 36 14 36 18 L34 40 Z" fill="url(#saltEnamel)" stroke="url(#saltMetal)" stroke-width="1.5"/>
-    <!-- Tapa superior con agujeros -->
-    <rect x="16" y="10" width="16" height="6" rx="2" fill="url(#saltMetal)" stroke="url(#saltMetal)" stroke-width="1"/>
-    <g fill="url(#saltMetal)">
-      <circle cx="20" cy="13" r="1.2"/>
-      <circle cx="24" cy="13" r="1.2"/>
-      <circle cx="28" cy="13" r="1.2"/>
-      <circle cx="20" cy="16" r="1.2"/>
-      <circle cx="24" cy="16" r="1.2"/>
-      <circle cx="28" cy="16" r="1.2"/>
+    <!-- Salero -->
+    <path d="M14 38 L12 16 C12 12 14 10 18 10 H30 C34 10 36 12 36 16 L34 38 Z" stroke="#F5C518" stroke-width="2" fill="#FAFAFA" stroke-linejoin="round"/>
+    <!-- Tapa -->
+    <rect x="16" y="8" width="16" height="6" rx="2" fill="#F5C518"/>
+    <!-- Agujeros de la tapa -->
+    <g fill="#E8C41A">
+      <circle cx="20" cy="11" r="1.5"/>
+      <circle cx="24" cy="11" r="1.5"/>
+      <circle cx="28" cy="11" r="1.5"/>
+      <circle cx="20" cy="14" r="1.5"/>
+      <circle cx="24" cy="14" r="1.5"/>
+      <circle cx="28" cy="14" r="1.5"/>
     </g>
-    <!-- Granos de sal cayendo/brillando -->
-    <g fill="#FFFFFF" filter="drop-shadow(0 0 2px #F5C518)">
-      <circle cx="24" cy="22" r="1.5"/>
-      <circle cx="21" cy="26" r="1.2"/>
-      <circle cx="27" cy="25" r="1"/>
-      <circle cx="23" cy="30" r="1.3"/>
-      <circle cx="26" cy="29" r="1"/>
-      <circle cx="25" cy="33" r="0.8"/>
+    <!-- Granos de sal cayendo -->
+    <g fill="#FFFFFF" stroke="#E0E0E0" stroke-width="0.5">
+      <circle cx="24" cy="22" r="2"/>
+      <circle cx="20" cy="26" r="1.5"/>
+      <circle cx="28" cy="25" r="1.2"/>
+      <circle cx="22" cy="30" r="1.8"/>
+      <circle cx="27" cy="29" r="1.3"/>
+      <circle cx="25" cy="33" r="1"/>
     </g>
-    <!-- Highlight en cuerpo -->
-    <path d="M18 18 L19 36" stroke="url(#saltGloss)" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+    <!-- Highlight -->
+    <path d="M18 16 L19 34" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
   </svg>`,
 
-  // 1 año — Luz del Mundo: vela encendida con llama viva
+  // 1 año — Luz del Mundo (Mateo 5:14)
   star: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="waxEnamel" x1="0%" y1="100%" x2="0%" y2="0%">
-        <stop offset="0%" stop-color="#FFF8E1"/>
-        <stop offset="50%" stop-color="#FFECB3"/>
-        <stop offset="100%" stop-color="#FFE082"/>
-      </linearGradient>
-      <linearGradient id="candleMetal" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#FFE082"/>
-        <stop offset="50%" stop-color="#F5C518"/>
-        <stop offset="100%" stop-color="#C4703A"/>
-      </linearGradient>
-      <linearGradient id="flameEnamel" x1="50%" y1="100%" x2="50%" y2="0%">
-        <stop offset="0%" stop-color="#FFF9C4"/>
-        <stop offset="30%" stop-color="#FFE082"/>
-        <stop offset="60%" stop-color="#F5C518"/>
-        <stop offset="100%" stop-color="#E09A2E"/>
-      </linearGradient>
-      <radialGradient id="flameGlow" cx="50%" cy="30%" r="70%">
-        <stop offset="0%" stop-color="#FFF9C4" stop-opacity="0.6"/>
-        <stop offset="50%" stop-color="#F5C518" stop-opacity="0.2"/>
-        <stop offset="100%" stop-color="#E09A2E" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="flameCore" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
-        <stop offset="40%" stop-color="#FFF9C4" stop-opacity="0.6"/>
-        <stop offset="100%" stop-color="#F5C518" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="waxGloss" cx="25%" cy="30%" r="80%">
-        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.7"/>
-        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <!-- Glow de la llama -->
-    <ellipse cx="24" cy="16" rx="14" ry="18" fill="url(#flameGlow)"/>
-    <!-- Vela (cera) -->
-    <path d="M16 42 L15 18 C15 14 17 12 21 12 H27 C31 12 33 14 33 18 L32 42 Z" fill="url(#waxEnamel)" stroke="url(#candleMetal)" stroke-width="1.5"/>
+    <!-- Vela -->
+    <path d="M16 38 L14 14 C14 10 16 8 20 8 H28 C32 8 34 10 34 14 L32 38 Z" stroke="#F5C518" stroke-width="2" fill="#FFFDF5" stroke-linejoin="round"/>
     <!-- Mecha -->
-    <rect x="23" y="12" width="2" height="8" fill="#3E2723"/>
+    <rect x="23" y="8" width="2" height="8" fill="#3E2723"/>
     <!-- Llama exterior -->
-    <path d="M24 8 C20 14 18 22 20 28 C22 34 24 36 24 36 C24 36 26 34 28 28 C30 22 28 14 24 8 Z" fill="url(#flameEnamel)" stroke="url(#candleMetal)" stroke-width="1"/>
-    <!-- Llama interior (núcleo blanco) -->
-    <path d="M24 14 C22 18 21 24 22 28 C23 32 24 34 24 34 C24 34 25 32 26 28 C27 24 26 18 24 14 Z" fill="url(#flameCore)"/>
-    <!-- Highlight en cera -->
-    <path d="M20 18 L21 38" stroke="url(#waxGloss)" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-    <!-- Rayos de luz sutiles -->
-    <g stroke="#F5C518" stroke-width="1.5" stroke-linecap="round" opacity="0.7">
-      <line x1="24" y1="3" x2="24" y2="0"/>
-      <line x1="3" y1="12" x2="7" y2="16"/>
-      <line x1="41" y1="12" x2="37" y2="16"/>
-      <line x1="8" y1="28" x2="12" y2="32"/>
-      <line x1="40" y1="28" x2="36" y2="32"/>
-    </g>
+    <path d="M24 6 C20 12 18 20 20 26 C22 32 24 34 24 34 C24 34 26 32 28 26 C30 20 28 12 24 6 Z" fill="#FFF9C4" stroke="#F5C518" stroke-width="1.5"/>
+    <!-- Llama interior (núcleo) -->
+    <path d="M24 12 C22 16 21 20 22 24 C23 28 24 30 24 30 C24 30 25 28 26 24 C27 20 26 16 24 12 Z" fill="#FFFFFF"/>
+    <!-- Glow -->
+    <ellipse cx="24" cy="18" rx="10" ry="12" fill="#FFF9C4" opacity="0.3"/>
   </svg>`,
 
-  // 2 años — Fuego del Espíritu: llama de Pentecostés (lengua de fuego)
+  // 2 años — Fuego del Espíritu (Hechos 2:3)
   flame: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="pentecostEnamel" x1="50%" y1="100%" x2="50%" y2="0%">
-        <stop offset="0%" stop-color="#FFCC80"/>
-        <stop offset="25%" stop-color="#FFB74D"/>
-        <stop offset="50%" stop-color="#FF9800"/>
-        <stop offset="75%" stop-color="#F57C00"/>
-        <stop offset="100%" stop-color="#E65100"/>
-      </linearGradient>
-      <linearGradient id="pentecostMetal" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#FFE082"/>
-        <stop offset="50%" stop-color="#F5C518"/>
-        <stop offset="100%" stop-color="#C4703A"/>
-      </linearGradient>
-      <radialGradient id="pentecostGlow" cx="50%" cy="20%" r="70%">
-        <stop offset="0%" stop-color="#FFF9C4" stop-opacity="0.7"/>
-        <stop offset="50%" stop-color="#FFB74D" stop-opacity="0.3"/>
-        <stop offset="100%" stop-color="#F57C00" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="pentecostCore" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
-        <stop offset="30%" stop-color="#FFF9C4" stop-opacity="0.7"/>
-        <stop offset="60%" stop-color="#FFE082" stop-opacity="0.4"/>
-        <stop offset="100%" stop-color="#F5C518" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <!-- Glow trasero -->
-    <ellipse cx="24" cy="22" rx="16" ry="20" fill="url(#pentecostGlow)"/>
-    <!-- Llengua de fuego principal (esmalte gradiente) -->
-    <path d="M24 42 C14 34 8 22 12 12 C16 2 24 2 24 2 C24 2 32 2 36 12 C40 22 34 34 24 42 Z" fill="url(#pentecostEnamel)" stroke="url(#pentecostMetal)" stroke-width="1.5"/>
-    <!-- Llenguas secundarias (trinidad de fuego) -->
-    <path d="M24 38 C20 32 18 24 20 16 C22 8 24 6 24 6 C24 6 26 8 28 16 C30 24 28 32 24 38 Z" fill="url(#pentecostEnamel)" opacity="0.85"/>
-    <path d="M24 34 C22 28 21 20 22 14 C23 8 24 6 24 6 C24 6 25 8 26 14 C27 20 26 28 24 34 Z" fill="url(#pentecostCore)"/>
-    <!-- Chispas ascendentes -->
-    <g fill="#FFFFFF" filter="drop-shadow(0 0 3px #F5C518)">
-      <circle cx="20" cy="38" r="1.2" opacity="0.8"/>
-      <circle cx="28" cy="36" r="1" opacity="0.7"/>
-      <circle cx="24" cy="42" r="0.8" opacity="0.9"/>
-      <circle cx="18" cy="32" r="0.7" opacity="0.6"/>
-      <circle cx="30" cy="30" r="0.9" opacity="0.7"/>
+    <!-- Tres lenguas de fuego -->
+    <g fill="#FF9800" stroke="#E65100" stroke-width="1.5">
+      <path d="M24 40 C18 32 14 22 18 14 C22 6 24 4 24 4 C24 4 26 6 30 14 C34 22 30 32 24 40 Z"/>
+      <path d="M24 36 C21 28 18 20 20 12 C22 6 24 4 24 4 C24 4 26 6 28 12 C30 20 28 28 24 36 Z" opacity="0.8"/>
+      <path d="M24 32 C22 26 21 18 22 10 C23 6 24 4 24 4 C24 4 25 6 26 10 C27 18 26 26 24 32 Z" fill="#FFF8E1"/>
+    </g>
+    <!-- Chispas -->
+    <g fill="#FFFFFF" stroke="#FFB74D" stroke-width="0.5">
+      <circle cx="20" cy="36" r="1.5"/>
+      <circle cx="28" cy="34" r="1.2"/>
+      <circle cx="24" cy="40" r="1"/>
+      <circle cx="18" cy="30" r="1.2"/>
+      <circle cx="30" cy="28" r="1.3"/>
     </g>
   </svg>`,
 
-  // 3 años — Columna de la Fe: columna con base y capitel, cruz grabada
+  // 3 años — Columna de la Fe (1 Timoteo 3:15)
   pillar: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="marbleEnamel" x1="0%" y1="100%" x2="0%" y2="0%">
-        <stop offset="0%" stop-color="#E3F2FD"/>
-        <stop offset="30%" stop-color="#BBDEFB"/>
-        <stop offset="60%" stop-color="#90CAF9"/>
-        <stop offset="100%" stop-color="#64B5F6"/>
-      </linearGradient>
-      <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#FFE082"/>
-        <stop offset="50%" stop-color="#F5C518"/>
-        <stop offset="100%" stop-color="#C4703A"/>
-      </linearGradient>
-      <radialGradient id="marbleGloss" cx="20%" cy="30%" r="80%">
-        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.6"/>
-        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <!-- Base (oro) -->
-    <rect x="10" y="38" width="28" height="6" rx="2" fill="url(#goldMetal)" stroke="url(#goldMetal)" stroke-width="1"/>
-    <!-- Columna (mármol azul esmaltado) -->
-    <rect x="14" y="12" width="20" height="28" rx="2" fill="url(#marbleEnamel)" stroke="url(#goldMetal)" stroke-width="1.5"/>
-    <!-- Caneluras doradas -->
-    <g stroke="url(#goldMetal)" stroke-width="1" opacity="0.5">
-      <line x1="19" y1="16" x2="19" y2="36"/>
-      <line x1="24" y1="16" x2="24" y2="36"/>
-      <line x1="29" y1="16" x2="29" y2="36"/>
+    <!-- Base -->
+    <rect x="8" y="40" width="32" height="6" rx="2" fill="#F5C518"/>
+    <!-- Columna -->
+    <rect x="16" y="12" width="16" height="30" rx="2" fill="#E3F2FD" stroke="#4A8FA8" stroke-width="1.5"/>
+    <!-- Caneluras -->
+    <g stroke="#F5C518" stroke-width="1.5" opacity="0.7">
+      <line x1="20" y1="16" x2="20" y2="40"/>
+      <line x1="24" y1="16" x2="24" y2="40"/>
+      <line x1="28" y1="16" x2="28" y2="40"/>
     </g>
-    <!-- Capitel (oro) -->
-    <rect x="11" y="6" width="26" height="8" rx="1.5" fill="url(#goldMetal)" stroke="url(#goldMetal)" stroke-width="1.5"/>
-    <rect x="13" y="7" width="22" height="3" rx="1" fill="#FFF9C4" opacity="0.7"/>
-    <!-- Cruz grabada en capitel -->
-    <g stroke="#C4703A" stroke-width="2" stroke-linecap="round">
-      <line x1="24" y1="9" x2="24" y2="13"/>
-      <line x1="21" y1="11" x2="27" y2="11"/>
+    <!-- Capitel -->
+    <rect x="10" y="4" width="28" height="10" rx="2" fill="#F5C518"/>
+    <rect x="12" y="6" width="24" height="4" rx="1" fill="#FFF9C4" opacity="0.6"/>
+    <!-- Cruz en capitel -->
+    <g stroke="#C4703A" stroke-width="2.5" stroke-linecap="round">
+      <line x1="24" y1="6" x2="24" y2="12"/>
+      <line x1="21" y1="9" x2="27" y2="9"/>
     </g>
-    <!-- Highlight en columna -->
-    <rect x="16" y="14" width="5" height="24" rx="1" fill="url(#marbleGloss)"/>
   </svg>`,
 
-  // 4 años — Buen Pastor: bastón pastoral con oveja
+  // 4 años — Buen Pastor (Juan 10:11)
   guide: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="staffEnamel" x1="0%" y1="100%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#FCE4EC"/>
-        <stop offset="50%" stop-color="#F8BBD0"/>
-        <stop offset="100%" stop-color="#F48FB1"/>
-      </linearGradient>
-      <linearGradient id="staffMetal" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#FFE082"/>
-        <stop offset="50%" stop-color="#F5C518"/>
-        <stop offset="100%" stop-color="#C4703A"/>
-      </linearGradient>
-      <radialGradient id="sheepGloss" cx="30%" cy="30%" r="70%">
-        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.8"/>
-        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="lightGlow" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#FFF9C4" stop-opacity="0.6"/>
-        <stop offset="50%" stop-color="#F5C518" stop-opacity="0.2"/>
-        <stop offset="100%" stop-color="#F5C518" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="staffGloss" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.5"/>
-        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
-      </linearGradient>
-    </defs>
-    <!-- Bastón pastoral (curva superior) -->
-    <path d="M36 40 L30 14 C28 8 22 8 20 14 L14 40" stroke="url(#staffEnamel)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <path d="M20 14 C16 10 12 10 16 14" stroke="url(#staffEnamel)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-    <!-- Contorno metálico -->
-    <path d="M36 40 L30 14 C28 8 22 8 20 14 L14 40" stroke="url(#staffMetal)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.5"/>
-    <!-- Ovejita en la curva -->
-    <g transform="translate(20, 16)">
-      <ellipse cx="0" cy="0" rx="8" ry="6" fill="#FFFFFF" stroke="url(#staffMetal)" stroke-width="1"/>
-      <circle cx="-6" cy="-4" r="3" fill="#FFFFFF" stroke="url(#staffMetal)" stroke-width="1"/>
-      <circle cx="-6" cy="-6" r="1.2" fill="#3E2723"/> <!-- ojo -->
-      <ellipse cx="2" cy="3" rx="1.5" ry="1" fill="#F48FB1" opacity="0.5"/> <!-- highlight lana -->
-    </g>
-    <!-- Luz en la punta del bastón -->
-    <circle cx="30" cy="10" r="8" fill="url(#lightGlow)"/>
-    <circle cx="30" cy="10" r="4" fill="#FFF9C4" opacity="0.8"/>
-    <circle cx="30" cy="10" r="2" fill="#FFFFFF"/>
+    <!-- Bastón pastoral -->
+    <path d="M34 38 L28 12 C26 6 22 6 20 12 L14 38" stroke="#F48FB1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M20 12 C16 8 12 8 16 12" stroke="#F48FB1" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <!-- Contorno dorado -->
+    <path d="M34 38 L28 12 C26 6 22 6 20 12 L14 38" stroke="#F5C518" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.5"/>
+    <!-- Ovejita -->
+    <ellipse cx="18" cy="16" rx="10" ry="8" fill="#FFFFFF" stroke="#F5C518" stroke-width="1.5"/>
+    <circle cx="10" cy="10" r="4" fill="#FFFFFF" stroke="#F5C518" stroke-width="1.5"/>
+    <circle cx="8" cy="8" r="1.5" fill="#3E2723"/>
+    <!-- Highlight lana -->
+    <ellipse cx="16" cy="14" rx="3" ry="2" fill="#FCE4EC" opacity="0.6"/>
+    <!-- Luz en la punta -->
+    <circle cx="32" cy="8" r="10" fill="#FFF9C4" opacity="0.4"/>
+    <circle cx="32" cy="8" r="5" fill="#FFF9C4" opacity="0.7"/>
+    <circle cx="32" cy="8" r="2.5" fill="#FFFFFF"/>
     <!-- Rayos -->
     <g stroke="#F5C518" stroke-width="2" stroke-linecap="round" opacity="0.8">
-      <line x1="30" y1="2" x2="30" y2="0"/>
-      <line x1="35" y1="7" x2="39" y2="3"/>
-      <line x1="35" y1="13" x2="39" y2="17"/>
-      <line x1="25" y1="7" x2="21" y2="3"/>
-      <line x1="25" y1="13" x2="21" y2="17"/>
+      <line x1="32" y1="0" x2="32" y2="-2"/>
+      <line x1="37" y1="5" x2="41" y2="2"/>
+      <line x1="37" y1="11" x2="41" y2="14"/>
+      <line x1="27" y1="5" x2="23" y2="2"/>
+      <line x1="27" y1="11" x2="23" y2="14"/>
     </g>
-    <!-- Highlight en bastón -->
-    <path d="M32 38 L26 18 C25 14 21 14 19 18 L17 38" stroke="url(#staffGloss)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.4"/>
   </svg>`,
 
-  // 5 años — Pescador de Hombres: pez (icthys) con cruz y redes
+  // 5 años — Pescador de Hombres (Mateo 4:19)
   guardian: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="fishEnamel" x1="0%" y1="100%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#E0F2F1"/>
-        <stop offset="40%" stop-color="#80CBC4"/>
-        <stop offset="70%" stop-color="#4DB6AC"/>
-        <stop offset="100%" stop-color="#26A69A"/>
-      </linearGradient>
-      <linearGradient id="fishMetal" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#FFE082"/>
-        <stop offset="50%" stop-color="#F5C518"/>
-        <stop offset="100%" stop-color="#C4703A"/>
-      </linearGradient>
-      <linearGradient id="crossEnamel" x1="0%" y1="100%" x2="0%" y2="0%">
-        <stop offset="0%" stop-color="#FFF9C4"/>
-        <stop offset="100%" stop-color="#F5C518"/>
-      </linearGradient>
-      <radialGradient id="fishGloss" cx="30%" cy="35%" r="70%">
-        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.7"/>
-        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="fishEyeGloss" cx="30%" cy="30%" r="50%">
-        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
-        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <!-- Pez (icthys) - esmalte turquesa/verde agua -->
-    <path d="M8 24 C8 24 18 12 24 8 C30 4 38 12 38 24 C38 36 30 44 24 40 C18 36 8 24 8 24 Z" fill="url(#fishEnamel)" stroke="url(#fishMetal)" stroke-width="2"/>
-    <!-- Ojo -->
-    <circle cx="20" cy="22" r="4" fill="#FFFFFF" stroke="url(#fishMetal)" stroke-width="1"/>
-    <circle cx="21" cy="21" r="1.8" fill="#3E2723"/>
-    <circle cx="21.5" cy="20.5" r="0.8" fill="url(#fishEyeGloss)"/>
-    <!-- Cruz dorada en el cuerpo del pez -->
-    <g stroke="url(#crossEnamel)" stroke-width="2.5" stroke-linecap="round">
-      <line x1="24" y1="16" x2="24" y2="32"/>
-      <line x1="18" y1="24" x2="30" y2="24"/>
-    </g>
-    <!-- Escamas sugeridas (líneas metálicas sutiles) -->
-    <g stroke="url(#fishMetal)" stroke-width="0.8" opacity="0.4">
-      <path d="M16 28 Q24 26 32 28"/>
-      <path d="M14 32 Q24 30 34 32"/>
-      <path d="M16 20 Q24 22 32 20"/>
-    </g>
+    <!-- Pez (icthys) -->
+    <path d="M6 24 C6 24 14 10 24 4 C34 -2 42 10 42 24 C42 38 34 46 24 44 C14 42 6 24 6 24 Z" stroke="#26A69A" stroke-width="2.5" fill="#E0F2F1" stroke-linejoin="round"/>
     <!-- Aletas -->
-    <path d="M24 8 L30 14 L24 18 Z" fill="url(#fishEnamel)" stroke="url(#fishMetal)" stroke-width="1.5"/>
-    <path d="M24 40 L30 34 L24 30 Z" fill="url(#fishEnamel)" stroke="url(#fishMetal)" stroke-width="1.5"/>
-    <!-- Highlight en cuerpo -->
-    <ellipse cx="18" cy="20" rx="6" ry="4" fill="url(#fishGloss)" opacity="0.5"/>
+    <path d="M24 6 L30 14 L24 18 Z" fill="#80CBC4" stroke="#26A69A" stroke-width="1.5"/>
+    <path d="M24 44 L30 36 L24 30 Z" fill="#80CBC4" stroke="#26A69A" stroke-width="1.5"/>
+    <!-- Ojo -->
+    <circle cx="32" cy="22" r="4" fill="#FFFFFF" stroke="#26A69A" stroke-width="1.5"/>
+    <circle cx="33" cy="21" r="1.8" fill="#3E2723"/>
+    <!-- Cruz dorada en el cuerpo -->
+    <g stroke="#F5C518" stroke-width="3" stroke-linecap="round">
+      <line x1="24" y1="14" x2="24" y2="34"/>
+      <line x1="16" y1="24" x2="32" y2="24"/>
+    </g>
+    <!-- Escamas -->
+    <g stroke="#F5C518" stroke-width="1" opacity="0.5">
+      <path d="M18 26 Q24 24 30 26"/>
+      <path d="M16 30 Q24 28 32 30"/>
+      <path d="M18 18 Q24 20 30 18"/>
+    </g>
   </svg>`,
 
-  // 6+ años — Ancla de Esperanza: ancla con cruz y paloma
+  // 6+ años — Ancla de Esperanza (Hebreos 6:19)
   legend: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="anchorEnamel" x1="0%" y1="100%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#ECEFF1"/>
-        <stop offset="40%" stop-color="#CFD8DC"/>
-        <stop offset="70%" stop-color="#B0BEC5"/>
-        <stop offset="100%" stop-color="#90A4AE"/>
-      </linearGradient>
-      <linearGradient id="anchorMetal" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#FFE082"/>
-        <stop offset="50%" stop-color="#F5C518"/>
-        <stop offset="100%" stop-color="#C4703A"/>
-      </linearGradient>
-      <linearGradient id="doveEnamel" x1="0%" y1="100%" x2="0%" y2="0%">
-        <stop offset="0%" stop-color="#FFFFFF"/>
-        <stop offset="50%" stop-color="#F5F5F5"/>
-        <stop offset="100%" stop-color="#E0E0E0"/>
-      </linearGradient>
-      <radialGradient id="anchorGlow" cx="50%" cy="50%" r="60%">
-        <stop offset="0%" stop-color="#FFF9C4" stop-opacity="0.4"/>
-        <stop offset="50%" stop-color="#F5C518" stop-opacity="0.1"/>
-        <stop offset="100%" stop-color="#F5C518" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="anchorGloss" cx="25%" cy="30%" r="70%">
-        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.6"/>
-        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <!-- Glow dorado trasero -->
-    <circle cx="24" cy="24" r="18" fill="url(#anchorGlow)"/>
-    <!-- Ancla (esmalte gris acero con contorno oro) -->
     <!-- Aro superior -->
-    <circle cx="24" cy="16" r="8" stroke="url(#anchorMetal)" stroke-width="4" fill="url(#anchorEnamel)"/>
+    <circle cx="24" cy="16" r="12" stroke="#90A4AE" stroke-width="4" fill="#ECEFF1"/>
+    <circle cx="24" cy="16" r="13" stroke="#F5C518" stroke-width="3"/>
     <!-- Brazo vertical -->
-    <rect x="21" y="24" width="6" height="16" rx="1.5" fill="url(#anchorEnamel)" stroke="url(#anchorMetal)" stroke-width="2"/>
-    <!-- Brazos horizontales (uncas) -->
-    <path d="M21 26 L12 34" stroke="url(#anchorEnamel)" stroke-width="5" stroke-linecap="round" fill="none"/>
-    <path d="M27 26 L36 34" stroke="url(#anchorEnamel)" stroke-width="5" stroke-linecap="round" fill="none"/>
-    <!-- Contorno metálico en brazos -->
-    <path d="M21 26 L12 34" stroke="url(#anchorMetal)" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.7"/>
-    <path d="M27 26 L36 34" stroke="url(#anchorMetal)" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.7"/>
+    <rect x="21" y="28" width="6" height="18" rx="2" fill="#ECEFF1" stroke="#90A4AE" stroke-width="2"/>
+    <!-- Uncas -->
+    <path d="M21 30 L8 42" stroke="#90A4AE" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <path d="M27 30 L40 42" stroke="#90A4AE" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <path d="M21 30 L8 42" stroke="#F5C518" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.7"/>
+    <path d="M27 30 L40 42" stroke="#F5C518" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.7"/>
     <!-- Cruz en el aro -->
-    <g stroke="url(#anchorMetal)" stroke-width="2" stroke-linecap="round">
-      <line x1="24" y1="10" x2="24" y2="20"/>
-      <line x1="18" y1="16" x2="30" y2="16"/>
+    <g stroke="#F5C518" stroke-width="3" stroke-linecap="round">
+      <line x1="24" y1="6" x2="24" y2="24"/>
+      <line x1="14" y1="16" x2="34" y2="16"/>
     </g>
-    <!-- Paloma del Espíritu Santo descendiendo -->
-    <g transform="translate(24, 16)" fill="url(#doveEnamel)" stroke="url(#anchorMetal)" stroke-width="1">
-      <!-- Cuerpo -->
-      <ellipse cx="0" cy="0" rx="5" ry="3"/>
-      <!-- Cabeza -->
-      <circle cx="5" cy="-2" r="2.5"/>
-      <!-- Pico -->
-      <path d="M7 -2 L9 -1 L7 0 Z"/>
+    <!-- Paloma -->
+    <g fill="#FFFFFF" stroke="#F5C518" stroke-width="1.5">
+      <ellipse cx="24" cy="10" rx="12" ry="7"/>
+      <circle cx="32" cy="7" r="5"/>
+      <path d="M36 7 L39 6 L36 5 Z" fill="#F5C518"/>
       <!-- Alas -->
-      <path d="M0 0 Q8 -8 12 -4 Q10 0 8 4 Q0 0 0 0 Z" fill="url(#doveEnamel)" opacity="0.9"/>
-      <path d="M0 0 Q-8 -8 -12 -4 Q-10 0 -8 4 Q0 0 0 0 Z" fill="url(#doveEnamel)" opacity="0.9"/>
-      <!-- Ojo -->
-      <circle cx="6" cy="-2.5" r="0.6" fill="#3E2723"/>
+      <path d="M24 10 Q30 2 36 6 Q34 10 30 14 Q24 10 24 10 Z" opacity="0.8"/>
+      <path d="M24 10 Q18 2 12 6 Q14 10 18 14 Q24 10 24 10 Z" opacity="0.8"/>
     </g>
-    <!-- Highlight en ancla -->
-    <path d="M24 10 Q28 12 28 16 Q28 20 24 16" stroke="url(#anchorGloss)" stroke-width="2" fill="none" opacity="0.5"/>
+    <!-- Ojo paloma -->
+    <circle cx="33" cy="6" r="1.2" fill="#3E2723"/>
   </svg>`
 };
