@@ -509,6 +509,8 @@
       .trayectoria-pin {
         --pin-accent: #568b67;
         --pin-soft: #f0f7ef;
+        --pin-gradient: linear-gradient(135deg, #fff 5%, var(--pin-soft));
+        --pin-glow: transparent;
         position: relative;
         display: inline-flex;
         align-items: center;
@@ -518,7 +520,7 @@
         overflow: hidden;
         border: 1px solid color-mix(in srgb, var(--pin-accent) 24%, white);
         border-radius: 16px 16px 16px 6px;
-        background: linear-gradient(135deg, #fff 5%, var(--pin-soft));
+        background: var(--pin-gradient);
         color: var(--ink2);
         box-shadow:
           0 4px 12px rgba(28, 24, 20, 0.055),
@@ -526,7 +528,8 @@
         transition:
           transform var(--t),
           box-shadow var(--t),
-          border-color var(--t);
+          border-color var(--t),
+          background var(--t);
       }
       .trayectoria-pin::before {
         position: absolute;
@@ -538,24 +541,30 @@
         background: var(--pin-accent);
         content: "";
       }
-      .trayectoria-pin:nth-child(4n + 2) {
+      /* Fallback nth-child colors for any pins without JS-set variables */
+      .trayectoria-pin:nth-child(4n + 2):not([style*="--pin-accent"]) {
         --pin-accent: #bd8a21;
         --pin-soft: #fff8e4;
+        --pin-gradient: linear-gradient(135deg, #fff 5%, var(--pin-soft));
       }
-      .trayectoria-pin:nth-child(4n + 3) {
+      .trayectoria-pin:nth-child(4n + 3):not([style*="--pin-accent"]) {
         --pin-accent: #4a8fa8;
         --pin-soft: #edf7fa;
+        --pin-gradient: linear-gradient(135deg, #fff 5%, var(--pin-soft));
       }
-      .trayectoria-pin:nth-child(4n) {
+      .trayectoria-pin:nth-child(4n):not([style*="--pin-accent"]) {
         --pin-accent: #a56d91;
         --pin-soft: #fbf0f6;
+        --pin-gradient: linear-gradient(135deg, #fff 5%, var(--pin-soft));
       }
       .trayectoria-pin:hover {
         transform: translateY(-3px);
         border-color: color-mix(in srgb, var(--pin-accent) 48%, white);
         box-shadow:
           0 9px 20px rgba(28, 24, 20, 0.1),
-          0 0 0 3px color-mix(in srgb, var(--pin-accent) 10%, transparent);
+          0 0 0 3px color-mix(in srgb, var(--pin-accent) 10%, transparent),
+          0 0 24px var(--pin-glow, transparent);
+        background: linear-gradient(135deg, #fff 0%, var(--pin-soft) 40%, color-mix(in srgb, var(--pin-accent) 12%, white) 100%);
       }
       .trayectoria-pin-icon-wrap {
         display: grid;
@@ -565,18 +574,29 @@
         place-items: center;
         border: 2px solid white;
         border-radius: 50%;
-        background: radial-gradient(
+        background: var(--pin-gradient, radial-gradient(
           circle at 32% 25%,
           color-mix(in srgb, var(--pin-accent) 20%, white),
           var(--pin-soft) 72%
-        );
+        ));
         box-shadow:
           0 0 0 1px color-mix(in srgb, var(--pin-accent) 32%, white),
-          0 3px 7px color-mix(in srgb, var(--pin-accent) 16%, transparent);
+          0 3px 7px color-mix(in srgb, var(--pin-accent) 16%, transparent),
+          0 0 12px var(--pin-glow, transparent);
+        transition: box-shadow var(--t), transform var(--t);
       }
-      .trayectoria-pin-icon {
-        font-size: 21px;
-        line-height: 1;
+      .trayectoria-pin:hover .trayectoria-pin-icon-wrap {
+        box-shadow:
+          0 0 0 1px color-mix(in srgb, var(--pin-accent) 48%, white),
+          0 5px 12px color-mix(in srgb, var(--pin-accent) 24%, transparent),
+          0 0 20px var(--pin-glow, transparent);
+        transform: scale(1.08);
+      }
+      .trayectoria-pin-icon-wrap svg {
+        width: 28px;
+        height: 28px;
+        color: var(--pin-accent);
+        filter: drop-shadow(0 1px 2px rgba(0,0,0,0.1));
       }
       .trayectoria-pin-label {
         color: var(--ink2);
@@ -2160,6 +2180,7 @@
         formatMembershipDuration,
         getLimaDateString,
         getTenureMilestones,
+        PIN_ICONS,
         toDateOnlyString,
       } from "../assets/js/member-tenure.js";
 
@@ -2798,26 +2819,38 @@
           return;
         }
 
-        pines.forEach(({ icon, label }) => {
+        pines.forEach((pinData, index) => {
           const pin = document.createElement("span");
           pin.className = "trayectoria-pin";
+          pin.style.setProperty("--pin-accent", pinData.color);
+          pin.style.setProperty("--pin-glow", pinData.glow);
+          pin.style.setProperty("--pin-gradient", pinData.gradient);
+
           const iconoWrap = document.createElement("span");
           iconoWrap.className = "trayectoria-pin-icon-wrap";
-          const icono = document.createElement("span");
-          icono.className = "trayectoria-pin-icon";
-          icono.setAttribute("aria-hidden", "true");
-          icono.textContent = icon;
-          iconoWrap.appendChild(icono);
+          iconoWrap.innerHTML = PIN_ICONS[pinData.icon] || PIN_ICONS.seed;
+
           const texto = document.createElement("span");
           const titulo = document.createElement("span");
           titulo.className = "trayectoria-pin-label";
-          titulo.textContent = label;
+          titulo.textContent = pinData.label;
           const caption = document.createElement("span");
           caption.className = "trayectoria-pin-caption";
-          caption.textContent = "Logro alcanzado";
+          caption.textContent = pinData.subtitle;
           texto.append(titulo, caption);
           pin.append(iconoWrap, texto);
           container.appendChild(pin);
+
+          // Staggered entrance animation
+          pin.style.opacity = "0";
+          pin.style.transform = "translateY(12px) scale(0.95)";
+          requestAnimationFrame(() => {
+            setTimeout(() => {
+              pin.style.transition = "opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)";
+              pin.style.opacity = "1";
+              pin.style.transform = "none";
+            }, index * 100);
+          });
         });
       }
 
