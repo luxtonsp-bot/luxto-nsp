@@ -35,6 +35,178 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/controls/OrbitControls.js"></script>
+    <script>
+      // OrbitControls UMD fallback - se expone como THREE.OrbitControls
+      (function () {
+        if (typeof THREE !== 'undefined' && !THREE.OrbitControls) {
+          console.warn('OrbitControls no disponible como global, usando versión inline simplificada');
+          THREE.OrbitControls = class OrbitControls {
+            constructor(camera, domElement) {
+              this.camera = camera;
+              this.domElement = domElement;
+              this.enabled = true;
+              this.enableDamping = false;
+              this.dampingFactor = 0.05;
+              this.enablePan = false;
+              this.minDistance = 2;
+              this.maxDistance = 6;
+              this.autoRotate = false;
+              this.autoRotateSpeed = 0;
+              this.target = new THREE.Vector3(0, 0.3, 0);
+              this._spherical = new THREE.Spherical();
+              this._sphericalDelta = new THREE.Spherical();
+              this._scale = 1;
+              this._panOffset = new THREE.Vector3();
+              this._rotateStart = new THREE.Vector2();
+              this._rotateEnd = new THREE.Vector2();
+              this._rotateDelta = new THREE.Vector2();
+              this._panStart = new THREE.Vector2();
+              this._panEnd = new THREE.Vector2();
+              this._panDelta = new THREE.Vector2();
+              this._zoomStart = new THREE.Vector2();
+              this._zoomEnd = new THREE.Vector2();
+              this._zoomDelta = new THREE.Vector2();
+              this._state = -1;
+              this._STATE = { NONE: -1, ROTATE: 0, DOLLY: 1, PAN: 2, TOUCH_ROTATE: 3, TOUCH_PAN: 4, TOUCH_DOLLY_PAN: 5 };
+              this._EPS = 0.000001;
+              this._lastPosition = new THREE.Vector3();
+              this._lastQuaternion = new THREE.Quaternion();
+              this._bindMethods();
+              this._addEventListeners();
+            }
+            _bindMethods() {
+              this._onMouseDown = this._onMouseDown.bind(this);
+              this._onMouseMove = this._onMouseMove.bind(this);
+              this._onMouseUp = this._onMouseUp.bind(this);
+              this._onWheel = this._onWheel.bind(this);
+              this._onTouchStart = this._onTouchStart.bind(this);
+              this._onTouchMove = this._onTouchMove.bind(this);
+              this._onTouchEnd = this._onTouchEnd.bind(this);
+              this._onContextMenu = this._onContextMenu.bind(this);
+            }
+            _addEventListeners() {
+              this.domElement.addEventListener('mousedown', this._onMouseDown);
+              this.domElement.addEventListener('wheel', this._onWheel, { passive: false });
+              this.domElement.addEventListener('touchstart', this._onTouchStart, { passive: false });
+              this.domElement.addEventListener('touchend', this._onTouchEnd);
+              this.domElement.addEventListener('touchmove', this._onTouchMove, { passive: false });
+              this.domElement.addEventListener('contextmenu', this._onContextMenu);
+            }
+            _removeEventListeners() {
+              this.domElement.removeEventListener('mousedown', this._onMouseDown);
+              this.domElement.removeEventListener('wheel', this._onWheel);
+              this.domElement.removeEventListener('touchstart', this._onTouchStart);
+              this.domElement.removeEventListener('touchend', this._onTouchEnd);
+              this.domElement.removeEventListener('touchmove', this._onTouchMove);
+              this.domElement.removeEventListener('contextmenu', this._onContextMenu);
+              document.removeEventListener('mousemove', this._onMouseMove);
+              document.removeEventListener('mouseup', this._onMouseUp);
+              document.removeEventListener('touchmove', this._onTouchMove);
+              document.removeEventListener('touchend', this._onTouchEnd);
+            }
+            _onMouseDown(event) {
+              if (!this.enabled) return;
+              event.preventDefault();
+              switch (event.button) {
+                case 0: this._state = this._STATE.ROTATE; this._rotateStart.set(event.clientX, event.clientY); break;
+                case 1: this._state = this._STATE.DOLLY; this._zoomStart.set(event.clientX, event.clientY); break;
+                case 2: this._state = this._STATE.PAN; this._panStart.set(event.clientX, event.clientY); break;
+              }
+              if (this._state !== this._STATE.NONE) {
+                document.addEventListener('mousemove', this._onMouseMove);
+                document.addEventListener('mouseup', this._onMouseUp);
+              }
+            }
+            _onMouseMove(event) {
+              if (!this.enabled) return;
+              event.preventDefault();
+              switch (this._state) {
+                case this._STATE.ROTATE: this._rotateEnd.set(event.clientX, event.clientY); this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart); this._rotateLeft(2 * Math.PI * this._rotateDelta.x / this.domElement.clientHeight); this._rotateUp(2 * Math.PI * this._rotateDelta.y / this.domElement.clientHeight); this._rotateStart.copy(this._rotateEnd); this.update(); break;
+                case this._STATE.DOLLY: this._zoomEnd.set(event.clientX, event.clientY); this._zoomDelta.subVectors(this._zoomEnd, this._zoomStart); if (this._zoomDelta.y > 0) this._dollyIn(this._getZoomScale()); else if (this._zoomDelta.y < 0) this._dollyOut(this._getZoomScale()); this._zoomStart.copy(this._zoomEnd); this.update(); break;
+                case this._STATE.PAN: this._panEnd.set(event.clientX, event.clientY); this._panDelta.subVectors(this._panEnd, this._panStart); this._pan(this._panDelta.x, this._panDelta.y); this._panStart.copy(this._panEnd); this.update(); break;
+              }
+            }
+            _onMouseUp() {
+              this._state = this._STATE.NONE;
+              document.removeEventListener('mousemove', this._onMouseMove);
+              document.removeEventListener('mouseup', this._onMouseUp);
+            }
+            _onWheel(event) {
+              if (!this.enabled) return;
+              event.preventDefault();
+              if (event.deltaY < 0) this._dollyOut(this._getZoomScale());
+              else if (event.deltaY > 0) this._dollyIn(this._getZoomScale());
+              this.update();
+            }
+            _onTouchStart(event) {
+              if (!this.enabled) return;
+              switch (event.touches.length) {
+                case 1: this._state = this._STATE.TOUCH_ROTATE; this._rotateStart.set(event.touches[0].pageX, event.touches[0].pageY); break;
+                case 2: this._state = this._STATE.TOUCH_DOLLY_PAN; const dx = event.touches[0].pageX - event.touches[1].pageX; const dy = event.touches[0].pageY - event.touches[1].pageY; this._zoomStart.set(0, Math.sqrt(dx * dx + dy * dy)); this._panStart.set((event.touches[0].pageX + event.touches[1].pageX) / 2, (event.touches[0].pageY + event.touches[1].pageY) / 2); break;
+              }
+            }
+            _onTouchMove(event) {
+              if (!this.enabled) return;
+              event.preventDefault();
+              switch (event.touches.length) {
+                case 1: this._rotateEnd.set(event.touches[0].pageX, event.touches[0].pageY); this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart); this._rotateLeft(2 * Math.PI * this._rotateDelta.x / this.domElement.clientHeight); this._rotateUp(2 * Math.PI * this._rotateDelta.y / this.domElement.clientHeight); this._rotateStart.copy(this._rotateEnd); this.update(); break;
+                case 2: const dx = event.touches[0].pageX - event.touches[1].pageX; const dy = event.touches[0].pageY - event.touches[1].pageY; this._zoomEnd.set(0, Math.sqrt(dx * dx + dy * dy)); this._zoomDelta.subVectors(this._zoomEnd, this._zoomStart); if (this._zoomDelta.y > 0) this._dollyOut(this._getZoomScale()); else if (this._zoomDelta.y < 0) this._dollyIn(this._getZoomScale()); this._panEnd.set((event.touches[0].pageX + event.touches[1].pageX) / 2, (event.touches[0].pageY + event.touches[1].pageY) / 2); this._panDelta.subVectors(this._panEnd, this._panStart); this._pan(this._panDelta.x, this._panDelta.y); this._panStart.copy(this._panEnd); this.update(); break;
+              }
+            }
+            _onTouchEnd() {
+              this._state = this._STATE.NONE;
+            }
+            _onContextMenu(event) { event.preventDefault(); }
+            _rotateLeft(angle) { this._sphericalDelta.theta -= angle; }
+            _rotateUp(angle) { this._sphericalDelta.phi -= angle; }
+            _pan(deltaX, deltaY) {
+              const offset = new THREE.Vector3();
+              const element = this.domElement;
+              if (this.camera.isPerspectiveCamera) {
+                const position = this.camera.position;
+                offset.copy(position).sub(this.target);
+                const targetDistance = offset.length();
+                targetDistance *= Math.tan((this.camera.fov / 2) * Math.PI / 180.0);
+                this._panLeft(2 * deltaX * targetDistance / element.clientHeight, this.camera.matrix);
+                this._panUp(2 * deltaY * targetDistance / element.clientHeight, this.camera.matrix);
+              }
+            }
+            _panLeft(distance, matrix) { const v = new THREE.Vector3(); v.setFromMatrixColumn(matrix, 0); v.multiplyScalar(-distance); this._panOffset.add(v); }
+            _panUp(distance, matrix) { const v = new THREE.Vector3(); v.setFromMatrixColumn(matrix, 1); v.multiplyScalar(distance); this._panOffset.add(v); }
+            _dollyIn(dollyScale) { this._scale /= dollyScale; }
+            _dollyOut(dollyScale) { this._scale *= dollyScale; }
+            _getZoomScale() { return Math.pow(0.95, 1); }
+            update() {
+              const position = this.camera.position;
+              const offset = new THREE.Vector3().copy(position).sub(this.target);
+              this._spherical.setFromVector3(offset);
+              if (this.autoRotate && this._state === this._STATE.NONE) { this._rotateLeft(this.autoRotateSpeed * 0.001); }
+              this._spherical.theta += this._sphericalDelta.theta;
+              this._spherical.phi += this._sphericalDelta.phi;
+              this._spherical.phi = Math.max(this._EPS, Math.min(Math.PI - this._EPS, this._spherical.phi));
+              this._spherical.makeSafe();
+              this._spherical.radius *= this._scale;
+              this._spherical.radius = Math.max(this.minDistance, Math.min(this.maxDistance, this._spherical.radius));
+              this.target.add(this._panOffset);
+              offset.setFromSpherical(this._spherical);
+              position.copy(this.target).add(offset);
+              this.camera.lookAt(this.target);
+              if (this.enableDamping) {
+                this._sphericalDelta.theta *= (1 - this.dampingFactor);
+                this._sphericalDelta.phi *= (1 - this.dampingFactor);
+                this._panOffset.multiplyScalar(1 - this.dampingFactor);
+              } else {
+                this._sphericalDelta.set(0, 0, 0);
+                this._panOffset.set(0, 0, 0);
+              }
+              this._scale = 1;
+              return true;
+            }
+            dispose() { this._removeEventListeners(); }
+          };
+        }
+      })();
+    </script>
     <style>
       :root {
         --y: #f5c518;
@@ -1451,6 +1623,7 @@
       .pin3d-canvas-wrap {
         position: relative;
         height: 260px;
+        min-height: 260px;
         background: linear-gradient(180deg, #fffdf8 0%, var(--paper) 100%);
         overflow: hidden;
       }
@@ -1458,6 +1631,8 @@
         display: block;
         width: 100%;
         height: 100%;
+        min-width: 300px;
+        min-height: 260px;
         touch-action: none;
       }
       .pin3d-description {
@@ -3772,115 +3947,139 @@
         const canvas = document.getElementById("pin3DCanvas");
         if (!canvas) return;
 
-        const rect = canvas.getBoundingClientRect();
-        const width = rect.width;
-        const height = rect.height;
-
-        // Renderer
-        pin3DRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-        pin3DRenderer.setSize(width, height);
-        pin3DRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        pin3DRenderer.shadowMap.enabled = true;
-        pin3DRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        pin3DRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-        pin3DRenderer.toneMappingExposure = 1.1;
-
-        // Scene
-        pin3DScene = new THREE.Scene();
-
-        // Camera
-        pin3DCamera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-        pin3DCamera.position.set(0, 0.8, 3.5);
-
-        // Controls
-        pin3DControls = new THREE.OrbitControls(pin3DCamera, canvas);
-        pin3DControls.enableDamping = true;
-        pin3DControls.dampingFactor = 0.05;
-        pin3DControls.enablePan = false;
-        pin3DControls.minDistance = 2;
-        pin3DControls.maxDistance = 6;
-        pin3DControls.autoRotate = true;
-        pin3DControls.autoRotateSpeed = 0.5;
-        pin3DControls.target.set(0, 0.3, 0);
-
-        // Luces
-        const ambient = new THREE.AmbientLight(0xFFF8E7, 1.2);
-        pin3DScene.add(ambient);
-
-        const keyLight = new THREE.DirectionalLight(0xFFFFFF, 1.5);
-        keyLight.position.set(3, 5, 4);
-        keyLight.castShadow = true;
-        keyLight.shadow.mapSize.set(1024, 1024);
-        keyLight.shadow.camera.near = 0.5;
-        keyLight.shadow.camera.far = 20;
-        keyLight.shadow.camera.left = -3;
-        keyLight.shadow.camera.right = 3;
-        keyLight.shadow.camera.top = 3;
-        keyLight.shadow.camera.bottom = -3;
-        pin3DScene.add(keyLight);
-
-        const fillLight = new THREE.DirectionalLight(0xF5C518, 0.6);
-        fillLight.position.set(-2, 2, -3);
-        pin3DScene.add(fillLight);
-
-        const rimLight = new THREE.DirectionalLight(0xFFF9C4, 0.8);
-        rimLight.position.set(0, -3, -4);
-        pin3DScene.add(rimLight);
-
-        // Suelo sutil para sombras
-        const groundGeo = new THREE.PlaneGeometry(10, 10);
-        const groundMat = new THREE.ShadowMaterial({ opacity: 0.15 });
-        const ground = new THREE.Mesh(groundGeo, groundMat);
-        ground.rotation.x = -Math.PI / 2;
-        ground.position.y = -0.5;
-        ground.receiveShadow = true;
-        pin3DScene.add(ground);
-
-        // Construir modelo 3D según tipo de pin
-        pin3DCurrentModel = createPin3DModel(iconType, color);
-        pin3DCurrentModel.castShadow = true;
-        pin3DScene.add(pin3DCurrentModel);
-
-        // Animación
-        function animate() {
-          pin3DAnimationId = requestAnimationFrame(animate);
-          pin3DControls.update();
-          pin3DRenderer.render(pin3DScene, pin3DCamera);
-        }
-        animate();
-
-        // Resize handler
-        const resizeHandler = () => {
-          const r = canvas.getBoundingClientRect();
-          pin3DCamera.aspect = r.width / r.height;
-          pin3DCamera.updateProjectionMatrix();
-          pin3DRenderer.setSize(r.width, r.height);
+        // Esperar a que el canvas tenga dimensiones reales
+        const waitForSize = () => {
+          const rect = canvas.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            setupThree(rect.width, rect.height);
+          } else {
+            requestAnimationFrame(waitForSize);
+          }
         };
-        window.addEventListener("resize", resizeHandler);
-        // Guardar para limpieza
-        pin3DRenderer._resizeHandler = resizeHandler;
+        waitForSize();
+
+        function setupThree(width, height) {
+          // Renderer
+          pin3DRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+          pin3DRenderer.setSize(width, height);
+          pin3DRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          pin3DRenderer.shadowMap.enabled = true;
+          pin3DRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          pin3DRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+          pin3DRenderer.toneMappingExposure = 1.2;
+
+          // Scene
+          pin3DScene = new THREE.Scene();
+
+          // Camera - más cerca para ver mejor el pin
+          pin3DCamera = new THREE.PerspectiveCamera(50, width / height, 0.1, 100);
+          pin3DCamera.position.set(0, 0.5, 2.8);
+
+          // Controls
+          pin3DControls = new THREE.OrbitControls(pin3DCamera, canvas);
+          pin3DControls.enableDamping = true;
+          pin3DControls.dampingFactor = 0.05;
+          pin3DControls.enablePan = false;
+          pin3DControls.minDistance = 1.5;
+          pin3DControls.maxDistance = 5;
+          pin3DControls.autoRotate = true;
+          pin3DControls.autoRotateSpeed = 0.8;
+          pin3DControls.target.set(0, 0.2, 0);
+
+          // Luces más intensas
+          const ambient = new THREE.AmbientLight(0xFFF8E7, 1.5);
+          pin3DScene.add(ambient);
+
+          const keyLight = new THREE.DirectionalLight(0xFFFFFF, 2);
+          keyLight.position.set(4, 6, 5);
+          keyLight.castShadow = true;
+          keyLight.shadow.mapSize.set(1024, 1024);
+          keyLight.shadow.camera.near = 0.5;
+          keyLight.shadow.camera.far = 20;
+          keyLight.shadow.camera.left = -4;
+          keyLight.shadow.camera.right = 4;
+          keyLight.shadow.camera.top = 4;
+          keyLight.shadow.camera.bottom = -4;
+          keyLight.shadow.bias = -0.0005;
+          pin3DScene.add(keyLight);
+
+          const fillLight = new THREE.DirectionalLight(0xF5C518, 1);
+          fillLight.position.set(-3, 3, -4);
+          pin3DScene.add(fillLight);
+
+          const rimLight = new THREE.DirectionalLight(0xFFF9C4, 1.2);
+          rimLight.position.set(0, -4, -5);
+          pin3DScene.add(rimLight);
+
+          // Suelo para sombras
+          const groundGeo = new THREE.PlaneGeometry(20, 20);
+          const groundMat = new THREE.ShadowMaterial({ opacity: 0.2 });
+          const ground = new THREE.Mesh(groundGeo, groundMat);
+          ground.rotation.x = -Math.PI / 2;
+          ground.position.y = -0.6;
+          ground.receiveShadow = true;
+          pin3DScene.add(ground);
+
+          // Construir modelo 3D según tipo de pin - ESCALADO 1.5x para mejor visibilidad
+          pin3DCurrentModel = createPin3DModel(iconType, color);
+          pin3DCurrentModel.scale.setScalar(1.5);
+          pin3DCurrentModel.castShadow = true;
+          pin3DScene.add(pin3DCurrentModel);
+
+          // Animación
+          function animate() {
+            pin3DAnimationId = requestAnimationFrame(animate);
+            pin3DControls.update();
+            // Animar paloma si existe
+            if (pin3DCurrentModel && pin3DCurrentModel.userData.dove) {
+              const dove = pin3DCurrentModel.userData.dove;
+              const t = Date.now() * 0.0015;
+              dove.position.y = pin3DCurrentModel.userData.doveOriginalY + Math.sin(t) * 0.05;
+              dove.rotation.y = Math.sin(t * 0.7) * 0.1;
+            }
+            pin3DRenderer.render(pin3DScene, pin3DCamera);
+          }
+          animate();
+
+          // Resize handler
+          const resizeHandler = () => {
+            const r = canvas.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) {
+              pin3DCamera.aspect = r.width / r.height;
+              pin3DCamera.updateProjectionMatrix();
+              pin3DRenderer.setSize(r.width, r.height);
+            }
+          };
+          window.addEventListener("resize", resizeHandler);
+          pin3DRenderer._resizeHandler = resizeHandler;
+        }
       }
 
       function createPin3DModel(type, color) {
         const group = new THREE.Group();
         const metalMat = new THREE.MeshStandardMaterial({
           color: 0xF5C518,
-          metalness: 0.9,
-          roughness: 0.15,
-          envMapIntensity: 1.2
+          metalness: 0.95,
+          roughness: 0.1,
+          envMapIntensity: 1.5
         });
         const enamelMat = new THREE.MeshStandardMaterial({
           color: new THREE.Color(color),
-          metalness: 0.05,
-          roughness: 0.1,
-          transparent: true,
-          opacity: 0.95,
-          envMapIntensity: 1.0
+          metalness: 0.0,
+          roughness: 0.15,
+          envMapIntensity: 1.2
         });
         const glowMat = new THREE.MeshBasicMaterial({
           color: new THREE.Color(color),
           transparent: true,
-          opacity: 0.3
+          opacity: 0.4
+        });
+        const emissiveMat = new THREE.MeshStandardMaterial({
+          color: 0xFFF8E1,
+          emissive: 0xFFF9C4,
+          emissiveIntensity: 1.5,
+          metalness: 0,
+          roughness: 0
         });
 
         switch (type) {
@@ -3888,16 +4087,16 @@
             createSaltShaker(group, metalMat, enamelMat);
             break;
           case 'star': // Vela
-            createCandle(group, metalMat, enamelMat, glowMat);
+            createCandle(group, metalMat, enamelMat, glowMat, emissiveMat);
             break;
           case 'flame': // Lenguas de fuego
-            createFlames(group, enamelMat, glowMat);
+            createFlames(group, enamelMat, glowMat, emissiveMat);
             break;
           case 'pillar': // Columna
             createPillar(group, metalMat, enamelMat);
             break;
           case 'guide': // Bastón pastoral + oveja
-            createStaff(group, metalMat, enamelMat);
+            createStaff(group, metalMat, enamelMat, emissiveMat);
             break;
           case 'guardian': // Pez (icthys)
             createFish(group, metalMat, enamelMat);
@@ -3913,311 +4112,310 @@
       }
 
       function createSaltShaker(group, metalMat, enamelMat) {
-        // Cuerpo cerámica (cilindro con tapa)
-        const bodyGeo = new THREE.CylinderGeometry(0.35, 0.4, 1.0, 32);
+        // Cuerpo cerámica (cilindro con tapa) - MÁS GRANDE
+        const bodyGeo = new THREE.CylinderGeometry(0.7, 0.8, 2.0, 32);
         const body = new THREE.Mesh(bodyGeo, enamelMat);
-        body.position.y = 0.2;
+        body.position.y = 0.4;
         body.castShadow = true;
         group.add(body);
 
         // Tapa metálica con agujeros
-        const lidGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.12, 32);
+        const lidGeo = new THREE.CylinderGeometry(0.76, 0.76, 0.24, 32);
         const lid = new THREE.Mesh(lidGeo, metalMat);
-        lid.position.y = 0.75;
+        lid.position.y = 1.5;
         lid.castShadow = true;
         group.add(lid);
 
-        // Agujeros en la tapa
-        const holeGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.15, 16);
+        // Agujeros en la tapa - MÁS GRANDES
+        const holeGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.3, 16);
         for (let r = 0; r < 2; r++) {
           for (let i = 0; i < 4; i++) {
             const angle = (i / 4) * Math.PI * 2;
-            const radius = 0.12 + r * 0.1;
+            const radius = 0.24 + r * 0.2;
             const hole = new THREE.Mesh(holeGeo, metalMat);
-            hole.position.set(Math.cos(angle) * radius, 0.8, Math.sin(angle) * radius);
+            hole.position.set(Math.cos(angle) * radius, 1.6, Math.sin(angle) * radius);
             group.add(hole);
           }
         }
 
-        // Granos de sal (esferas pequeñas cayendo)
-        const grainGeo = new THREE.SphereGeometry(0.02, 8, 8);
-        const grainMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.3, metalness: 0 });
-        for (let i = 0; i < 12; i++) {
+        // Granos de sal (esferas cayendo) - MÁS GRANDES Y MÁS
+        const grainGeo = new THREE.SphereGeometry(0.04, 12, 12);
+        const grainMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.2, metalness: 0 });
+        for (let i = 0; i < 20; i++) {
           const grain = new THREE.Mesh(grainGeo, grainMat);
           grain.position.set(
-            (Math.random() - 0.5) * 0.5,
-            0.9 + Math.random() * 0.3,
-            (Math.random() - 0.5) * 0.5
+            (Math.random() - 0.5) * 1.0,
+            1.8 + Math.random() * 0.6,
+            (Math.random() - 0.5) * 1.0
           );
           grain.castShadow = true;
           group.add(grain);
         }
       }
 
-      function createCandle(group, metalMat, enamelMat, glowMat) {
-        // Cera (cilindro cónico)
-        const waxGeo = new THREE.CylinderGeometry(0.25, 0.3, 1.4, 32);
+      function createCandle(group, metalMat, enamelMat, glowMat, emissiveMat) {
+        // Cera (cilindro cónico) - MÁS GRANDE
+        const waxGeo = new THREE.CylinderGeometry(0.5, 0.6, 2.8, 32);
         const wax = new THREE.Mesh(waxGeo, enamelMat);
-        wax.position.y = 0.4;
+        wax.position.y = 0.8;
         wax.castShadow = true;
         group.add(wax);
 
         // Mecha
-        const wickGeo = new THREE.CylinderGeometry(0.015, 0.015, 0.15, 8);
+        const wickGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.3, 8);
         const wickMat = new THREE.MeshStandardMaterial({ color: 0x3E2723 });
         const wick = new THREE.Mesh(wickGeo, wickMat);
-        wick.position.y = 1.2;
+        wick.position.y = 2.4;
         group.add(wick);
 
-        // Llama exterior
-        const flameOuterGeo = new THREE.SphereGeometry(0.18, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+        // Llama exterior - MÁS GRANDE
+        const flameOuterGeo = new THREE.SphereGeometry(0.36, 24, 24, 0, Math.PI * 2, 0, Math.PI / 2);
         flameOuterGeo.scale(1, 1.8, 1);
         const flameOuter = new THREE.Mesh(flameOuterGeo, enamelMat);
-        flameOuter.position.y = 1.4;
+        flameOuter.position.y = 2.8;
         group.add(flameOuter);
 
-        // Llama interior (núcleo blanco)
-        const flameInnerGeo = new THREE.SphereGeometry(0.08, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+        // Llama interior (núcleo blanco emisivo) - MÁS GRANDE
+        const flameInnerGeo = new THREE.SphereGeometry(0.16, 24, 24, 0, Math.PI * 2, 0, Math.PI / 2);
         flameInnerGeo.scale(1, 2, 1);
-        const flameInnerMat = new THREE.MeshStandardMaterial({ color: 0xFFF8E1, emissive: 0xFFF9C4, emissiveIntensity: 0.8, roughness: 0, metalness: 0 });
-        const flameInner = new THREE.Mesh(flameInnerGeo, flameInnerMat);
-        flameInner.position.y = 1.35;
+        const flameInner = new THREE.Mesh(flameInnerGeo, emissiveMat);
+        flameInner.position.y = 2.7;
         group.add(flameInner);
 
-        // Glow de la llama
-        const glowGeo = new THREE.SphereGeometry(0.35, 16, 16);
+        // Glow de la llama - MÁS GRANDE
+        const glowGeo = new THREE.SphereGeometry(0.7, 24, 24);
         const glow = new THREE.Mesh(glowGeo, glowMat);
-        glow.position.y = 1.3;
+        glow.position.y = 2.6;
         group.add(glow);
 
-        // Luz puntual en la llama
-        const pointLight = new THREE.PointLight(0xF5C518, 1.5, 3);
-        pointLight.position.y = 1.3;
+        // Luz puntual en la llama - MÁS INTENSA
+        const pointLight = new THREE.PointLight(0xF5C518, 3, 6);
+        pointLight.position.y = 2.6;
+        pointLight.castShadow = true;
         group.add(pointLight);
       }
 
-      function createFlames(group, enamelMat, glowMat) {
-        // Tres lenguas de fuego (trinidad)
+      function createFlames(group, enamelMat, glowMat, emissiveMat) {
+        // Tres lenguas de fuego (trinidad) - MÁS GRANDES
         for (let i = 0; i < 3; i++) {
           const angle = (i - 1) * 0.6;
           const flameGroup = new THREE.Group();
           flameGroup.rotation.z = angle;
 
-          const flameGeo = new THREE.SphereGeometry(0.15, 16, 16, 0, Math.PI * 2, 0, Math.PI / 1.8);
+          const flameGeo = new THREE.SphereGeometry(0.3, 24, 24, 0, Math.PI * 2, 0, Math.PI / 1.8);
           flameGeo.scale(0.7, 2.2, 0.7);
           const flame = new THREE.Mesh(flameGeo, enamelMat);
-          flame.position.y = 0.5;
+          flame.position.y = 1.0;
           flame.castShadow = true;
           flameGroup.add(flame);
 
-          // Núcleo
-          const coreGeo = new THREE.SphereGeometry(0.07, 16, 16, 0, Math.PI * 2, 0, Math.PI / 1.8);
+          // Núcleo emisivo
+          const coreGeo = new THREE.SphereGeometry(0.14, 24, 24, 0, Math.PI * 2, 0, Math.PI / 1.8);
           coreGeo.scale(0.7, 2.5, 0.7);
-          const coreMat = new THREE.MeshStandardMaterial({ color: 0xFFF8E1, emissive: 0xFFF9C4, emissiveIntensity: 1, roughness: 0, metalness: 0 });
-          const core = new THREE.Mesh(coreGeo, coreMat);
-          core.position.y = 0.5;
+          const core = new THREE.Mesh(coreGeo, emissiveMat);
+          core.position.y = 1.0;
           flameGroup.add(core);
 
           // Glow
-          const glowGeo = new THREE.SphereGeometry(0.3, 16, 16);
+          const glowGeo = new THREE.SphereGeometry(0.6, 24, 24);
           const glow = new THREE.Mesh(glowGeo, glowMat);
-          glow.position.y = 0.5;
+          glow.position.y = 1.0;
           flameGroup.add(glow);
 
-          flameGroup.position.x = Math.sin(angle) * 0.2;
+          flameGroup.position.x = Math.sin(angle) * 0.4;
           group.add(flameGroup);
         }
 
-        // Chispas (partículas)
-        const sparkGeo = new THREE.SphereGeometry(0.015, 8, 8);
+        // Chispas (partículas) - MÁS GRANDES Y MÁS
+        const sparkGeo = new THREE.SphereGeometry(0.03, 12, 12);
         const sparkMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.9 });
-        for (let i = 0; i < 20; i++) {
+        for (let i = 0; i < 30; i++) {
           const spark = new THREE.Mesh(sparkGeo, sparkMat);
           spark.position.set(
-            (Math.random() - 0.5) * 0.8,
-            1.2 + Math.random() * 0.8,
-            (Math.random() - 0.5) * 0.8
+            (Math.random() - 0.5) * 1.6,
+            2.4 + Math.random() * 1.6,
+            (Math.random() - 0.5) * 1.6
           );
           group.add(spark);
         }
       }
 
       function createPillar(group, metalMat, enamelMat) {
-        // Base dorada
-        const baseGeo = new THREE.CylinderGeometry(0.5, 0.55, 0.15, 32);
+        // Base dorada - MÁS GRANDE
+        const baseGeo = new THREE.CylinderGeometry(1.0, 1.1, 0.3, 32);
         const base = new THREE.Mesh(baseGeo, metalMat);
-        base.position.y = -0.42;
+        base.position.y = -0.85;
         base.castShadow = true;
         group.add(base);
 
-        // Columna mármol azul
-        const columnGeo = new THREE.CylinderGeometry(0.28, 0.3, 1.6, 32);
+        // Columna mármol azul - MÁS GRANDE
+        const columnGeo = new THREE.CylinderGeometry(0.56, 0.6, 3.2, 32);
         const column = new THREE.Mesh(columnGeo, enamelMat);
-        column.position.y = 0.3;
+        column.position.y = 0.6;
         column.castShadow = true;
         group.add(column);
 
-        // Caneluras (líneas)
-        const fluteGeo = new THREE.BoxGeometry(0.02, 1.4, 0.02);
+        // Caneluras (líneas) - MÁS GRANDES
+        const fluteGeo = new THREE.BoxGeometry(0.04, 2.8, 0.04);
         const fluteMat = new THREE.MeshStandardMaterial({ color: 0xF5C518, metalness: 0.8, roughness: 0.2 });
         for (let i = 0; i < 6; i++) {
           const angle = (i / 6) * Math.PI * 2;
           const flute = new THREE.Mesh(fluteGeo, fluteMat);
-          flute.position.set(Math.cos(angle) * 0.26, 0.3, Math.sin(angle) * 0.26);
+          flute.position.set(Math.cos(angle) * 0.52, 0.6, Math.sin(angle) * 0.52);
           group.add(flute);
         }
 
-        // Capitel dorado
-        const capitalGeo = new THREE.CylinderGeometry(0.42, 0.38, 0.2, 32);
+        // Capitel dorado - MÁS GRANDE
+        const capitalGeo = new THREE.CylinderGeometry(0.84, 0.76, 0.4, 32);
         const capital = new THREE.Mesh(capitalGeo, metalMat);
-        capital.position.y = 1.2;
+        capital.position.y = 2.4;
         capital.castShadow = true;
         group.add(capital);
 
-        // Cruz en capitel
-        const crossBarGeo = new THREE.BoxGeometry(0.3, 0.04, 0.04);
-        const crossArmGeo = new THREE.BoxGeometry(0.04, 0.2, 0.04);
+        // Cruz en capitel - MÁS GRANDE
+        const crossBarGeo = new THREE.BoxGeometry(0.6, 0.08, 0.08);
+        const crossArmGeo = new THREE.BoxGeometry(0.08, 0.4, 0.08);
         const crossMat = new THREE.MeshStandardMaterial({ color: 0xC4703A, metalness: 0.5, roughness: 0.3 });
         const crossBar = new THREE.Mesh(crossBarGeo, crossMat);
-        crossBar.position.set(0, 1.3, 0);
+        crossBar.position.set(0, 2.6, 0);
         group.add(crossBar);
         const crossArm = new THREE.Mesh(crossArmGeo, crossMat);
-        crossArm.position.set(0, 1.2, 0);
+        crossArm.position.set(0, 2.4, 0);
         group.add(crossArm);
       }
 
-      function createStaff(group, metalMat, enamelMat) {
-        // Bastón curvo (tubo)
+      function createStaff(group, metalMat, enamelMat, emissiveMat) {
+        // Bastón curvo (tubo) - MÁS GRANDE
         const curve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(0.6, -0.8, 0),
-          new THREE.Vector3(0.4, 0, 0),
-          new THREE.Vector3(0.1, 0.6, 0),
-          new THREE.Vector3(-0.1, 1.0, 0),
-          new THREE.Vector3(-0.3, 1.4, 0)
+          new THREE.Vector3(1.2, -1.6, 0),
+          new THREE.Vector3(0.8, 0, 0),
+          new THREE.Vector3(0.2, 1.2, 0),
+          new THREE.Vector3(-0.2, 2.0, 0),
+          new THREE.Vector3(-0.6, 2.8, 0)
         ]);
-        const tubeGeo = new THREE.TubeGeometry(curve, 64, 0.08, 16, false);
+        const tubeGeo = new THREE.TubeGeometry(curve, 64, 0.16, 16, false);
         const tube = new THREE.Mesh(tubeGeo, enamelMat);
         tube.castShadow = true;
         group.add(tube);
 
         // Contorno metálico
-        const tubeMetalGeo = new THREE.TubeGeometry(curve, 64, 0.09, 8, false);
+        const tubeMetalGeo = new THREE.TubeGeometry(curve, 64, 0.18, 8, false);
         const tubeMetal = new THREE.Mesh(tubeMetalGeo, metalMat);
         group.add(tubeMetal);
 
-        // Ovejita en la curva
-        const sheepBodyGeo = new THREE.SphereGeometry(0.18, 16, 16);
-        const sheepBody = new THREE.Mesh(sheepBodyGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.4 }));
-        sheepBody.position.set(-0.15, 0.7, 0.1);
+        // Ovejita en la curva - MÁS GRANDE
+        const sheepBodyGeo = new THREE.SphereGeometry(0.36, 24, 24);
+        const sheepBody = new THREE.Mesh(sheepBodyGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.3 }));
+        sheepBody.position.set(-0.3, 1.4, 0.2);
         sheepBody.scale.set(1.2, 0.9, 1);
         sheepBody.castShadow = true;
         group.add(sheepBody);
 
-        const sheepHeadGeo = new THREE.SphereGeometry(0.1, 16, 16);
-        const sheepHead = new THREE.Mesh(sheepHeadGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.4 }));
-        sheepHead.position.set(-0.4, 0.8, 0.05);
+        const sheepHeadGeo = new THREE.SphereGeometry(0.2, 24, 24);
+        const sheepHead = new THREE.Mesh(sheepHeadGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.3 }));
+        sheepHead.position.set(-0.8, 1.6, 0.1);
         group.add(sheepHead);
 
         // Ojo
-        const eyeGeo = new THREE.SphereGeometry(0.015, 8, 8);
+        const eyeGeo = new THREE.SphereGeometry(0.03, 12, 12);
         const eyeMat = new THREE.MeshBasicMaterial({ color: 0x3E2723 });
         const eye = new THREE.Mesh(eyeGeo, eyeMat);
-        eye.position.set(-0.45, 0.82, 0.08);
+        eye.position.set(-0.9, 1.64, 0.16);
         group.add(eye);
 
-        // Luz en la punta del bastón
-        const lightGeo = new THREE.SphereGeometry(0.12, 16, 16);
-        const lightMat = new THREE.MeshStandardMaterial({ color: 0xFFF9C4, emissive: 0xF5C518, emissiveIntensity: 1.5, roughness: 0, metalness: 0 });
-        const light = new THREE.Mesh(lightGeo, lightMat);
-        light.position.set(0.6, -0.7, 0);
+        // Luz en la punta del bastón - MÁS GRANDE
+        const lightGeo = new THREE.SphereGeometry(0.24, 24, 24);
+        const light = new THREE.Mesh(lightGeo, emissiveMat);
+        light.position.set(1.2, -1.4, 0);
         group.add(light);
 
-        const pointLight = new THREE.PointLight(0xF5C518, 2, 3);
-        pointLight.position.set(0.6, -0.7, 0);
+        const pointLight = new THREE.PointLight(0xF5C518, 4, 6);
+        pointLight.position.set(1.2, -1.4, 0);
+        pointLight.castShadow = true;
         group.add(pointLight);
       }
 
       function createFish(group, metalMat, enamelMat) {
-        // Cuerpo del pez (icthys) - dos arcos que se unen
+        // Cuerpo del pez (icthys) - dos arcos que se unen - MÁS GRANDE
         const fishCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(-0.8, 0, 0),   // cola
-          new THREE.Vector3(-0.3, 0.15, 0),
-          new THREE.Vector3(0.2, 0.25, 0), // centro
-          new THREE.Vector3(0.5, 0.15, 0),
-          new THREE.Vector3(0.8, 0, 0)     // cabeza
+          new THREE.Vector3(-1.6, 0, 0),   // cola
+          new THREE.Vector3(-0.6, 0.3, 0),
+          new THREE.Vector3(0.4, 0.5, 0), // centro
+          new THREE.Vector3(1.0, 0.3, 0),
+          new THREE.Vector3(1.6, 0, 0)     // cabeza
         ]);
-        const fishGeo = new THREE.TubeGeometry(fishCurve, 64, 0.18, 16, false);
+        const fishGeo = new THREE.TubeGeometry(fishCurve, 64, 0.36, 16, false);
         const fish = new THREE.Mesh(fishGeo, enamelMat);
         fish.castShadow = true;
         group.add(fish);
 
-        // Aletas
-        const finGeo = new THREE.ConeGeometry(0.2, 0.25, 8);
+        // Aletas - MÁS GRANDES
+        const finGeo = new THREE.ConeGeometry(0.4, 0.5, 8);
         const finMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(enamelMat.color).multiplyScalar(0.8), roughness: 0.2, metalness: 0.05 });
         const finTop = new THREE.Mesh(finGeo, finMat);
-        finTop.position.set(0.15, 0.3, 0);
+        finTop.position.set(0.3, 0.6, 0);
         finTop.rotation.x = -Math.PI / 2;
         finTop.rotation.z = Math.PI / 6;
         group.add(finTop);
 
         const finBottom = new THREE.Mesh(finGeo, finMat);
-        finBottom.position.set(0.15, -0.1, 0);
+        finBottom.position.set(0.3, -0.2, 0);
         finBottom.rotation.x = Math.PI / 2;
         finBottom.rotation.z = -Math.PI / 6;
         group.add(finBottom);
 
-        // Ojo
-        const eyeGeo = new THREE.SphereGeometry(0.04, 12, 12);
+        // Ojo - MÁS GRANDE
+        const eyeGeo = new THREE.SphereGeometry(0.08, 16, 16);
         const eyeMat = new THREE.MeshBasicMaterial({ color: 0x3E2723 });
         const eye = new THREE.Mesh(eyeGeo, eyeMat);
-        eye.position.set(0.65, 0.08, 0.12);
+        eye.position.set(1.3, 0.16, 0.24);
         group.add(eye);
 
-        // Cruz dorada en el cuerpo
-        const crossBarGeo = new THREE.BoxGeometry(0.35, 0.03, 0.03);
-        const crossArmGeo = new THREE.BoxGeometry(0.03, 0.25, 0.03);
+        // Cruz dorada en el cuerpo - MÁS GRANDE
+        const crossBarGeo = new THREE.BoxGeometry(0.7, 0.06, 0.06);
+        const crossArmGeo = new THREE.BoxGeometry(0.06, 0.5, 0.06);
         const crossMat = new THREE.MeshStandardMaterial({ color: 0xF5C518, metalness: 0.9, roughness: 0.1 });
         const crossBar = new THREE.Mesh(crossBarGeo, crossMat);
-        crossBar.position.set(0.1, 0.02, 0);
+        crossBar.position.set(0.2, 0.04, 0);
         group.add(crossBar);
         const crossArm = new THREE.Mesh(crossArmGeo, crossMat);
-        crossArm.position.set(0.25, -0.08, 0);
+        crossArm.position.set(0.5, -0.16, 0);
         group.add(crossArm);
 
-        // Escamas (líneas metálicas)
-        const scaleGeo = new THREE.RingGeometry(0.08, 0.15, 16);
+        // Escamas (líneas metálicas) - MÁS GRANDES
+        const scaleGeo = new THREE.RingGeometry(0.16, 0.3, 16);
         const scaleMat = new THREE.MeshStandardMaterial({ color: 0xF5C518, metalness: 0.7, roughness: 0.3, side: THREE.DoubleSide });
         for (let i = 0; i < 3; i++) {
           const scale = new THREE.Mesh(scaleGeo, scaleMat);
-          scale.position.set(-0.2 + i * 0.35, 0.02, 0.18);
+          scale.position.set(-0.4 + i * 0.7, 0.04, 0.36);
           scale.rotation.x = -Math.PI / 2;
           group.add(scale);
         }
       }
 
       function createAnchor(group, metalMat, enamelMat) {
-        // Aro superior
-        const ringGeo = new THREE.TorusGeometry(0.35, 0.05, 16, 64);
+        // Aro superior - MÁS GRANDE
+        const ringGeo = new THREE.TorusGeometry(0.7, 0.1, 24, 64);
         const ring = new THREE.Mesh(ringGeo, enamelMat);
         ring.castShadow = true;
         group.add(ring);
 
         // Contorno metálico del aro
-        const ringMetalGeo = new THREE.TorusGeometry(0.35, 0.06, 16, 64);
+        const ringMetalGeo = new THREE.TorusGeometry(0.7, 0.12, 24, 64);
         const ringMetal = new THREE.Mesh(ringMetalGeo, metalMat);
         group.add(ringMetal);
 
-        // Brazo vertical (vástago)
-        const shankGeo = new THREE.CylinderGeometry(0.06, 0.07, 1.2, 16);
+        // Brazo vertical (vástago) - MÁS GRANDE
+        const shankGeo = new THREE.CylinderGeometry(0.12, 0.14, 2.4, 16);
         const shank = new THREE.Mesh(shankGeo, enamelMat);
-        shank.position.y = -0.45;
+        shank.position.y = -0.9;
         shank.castShadow = true;
         group.add(shank);
 
-        // Uncas (brazos horizontales)
-        const flukeGeo = new THREE.BoxGeometry(0.8, 0.04, 0.12);
+        // Uncas (brazos horizontales) - MÁS GRANDES
+        const flukeGeo = new THREE.BoxGeometry(1.6, 0.08, 0.24);
         const fluke = new THREE.Mesh(flukeGeo, enamelMat);
-        fluke.position.set(0, -1.05, 0);
+        fluke.position.set(0, -2.1, 0);
         fluke.rotation.z = Math.PI / 6;
         fluke.castShadow = true;
         group.add(fluke);
@@ -4226,31 +4424,31 @@
         fluke2.rotation.z = -Math.PI / 6;
         group.add(fluke2);
 
-        // Cruz en el aro
-        const crossBarGeo = new THREE.BoxGeometry(0.5, 0.03, 0.03);
-        const crossArmGeo = new THREE.BoxGeometry(0.03, 0.5, 0.03);
+        // Cruz en el aro - MÁS GRANDE
+        const crossBarGeo = new THREE.BoxGeometry(1.0, 0.06, 0.06);
+        const crossArmGeo = new THREE.BoxGeometry(0.06, 1.0, 0.06);
         const crossMat = new THREE.MeshStandardMaterial({ color: 0xF5C518, metalness: 0.9, roughness: 0.1 });
         const crossBar = new THREE.Mesh(crossBarGeo, crossMat);
-        crossBar.position.set(0, 0.35, 0);
+        crossBar.position.set(0, 0.7, 0);
         group.add(crossBar);
         const crossArm = new THREE.Mesh(crossArmGeo, crossMat);
-        crossArm.position.set(0, 0.35, 0);
+        crossArm.position.set(0, 0.7, 0);
         group.add(crossArm);
 
-        // Paloma del Espíritu Santo
+        // Paloma del Espíritu Santo - MÁS GRANDE
         const doveGroup = new THREE.Group();
-        doveGroup.position.set(0, 0.5, 0);
+        doveGroup.position.set(0, 1.0, 0);
 
         // Cuerpo paloma
-        const doveBodyGeo = new THREE.SphereGeometry(0.12, 16, 16);
+        const doveBodyGeo = new THREE.SphereGeometry(0.24, 24, 24);
         const doveBody = new THREE.Mesh(doveBodyGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.2 }));
         doveBody.scale.set(1.5, 0.7, 1);
         doveGroup.add(doveBody);
 
         // Cabeza
-        const doveHeadGeo = new THREE.SphereGeometry(0.06, 12, 12);
+        const doveHeadGeo = new THREE.SphereGeometry(0.12, 16, 16);
         const doveHead = new THREE.Mesh(doveHeadGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.2 }));
-        doveHead.position.set(0.2, 0.05, 0);
+        doveHead.position.set(0.4, 0.1, 0);
         doveGroup.add(doveHead);
 
         // Pico
