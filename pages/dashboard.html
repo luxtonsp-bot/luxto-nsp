@@ -4019,65 +4019,73 @@
             pin3DRenderer.shadowMap.enabled = true;
             pin3DRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
             pin3DRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-            pin3DRenderer.toneMappingExposure = 1.2;
+            pin3DRenderer.toneMappingExposure = 1.0;
 
             // Scene
             pin3DScene = new THREE.Scene();
 
-            // Camera - más cerca para ver mejor el pin
-            pin3DCamera = new THREE.PerspectiveCamera(50, width / height, 0.1, 100);
-            pin3DCamera.position.set(0, 0.5, 2.8);
+            // Camera - ajustada para mejor vista sin zoom excesivo
+            pin3DCamera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+            pin3DCamera.position.set(0, 0.3, 2.2);
 
             // Controls
             pin3DControls = new THREE.OrbitControls(pin3DCamera, canvas);
             pin3DControls.enableDamping = true;
             pin3DControls.dampingFactor = 0.05;
             pin3DControls.enablePan = false;
-            pin3DControls.minDistance = 1.5;
-            pin3DControls.maxDistance = 5;
+            pin3DControls.minDistance = 1.2;
+            pin3DControls.maxDistance = 4;
             pin3DControls.autoRotate = true;
-            pin3DControls.autoRotateSpeed = 0.8;
-            pin3DControls.target.set(0, 0.2, 0);
+            pin3DControls.autoRotateSpeed = 0.5;
+            pin3DControls.target.set(0, 0.15, 0);
 
-            // Luces más intensas
-            const ambient = new THREE.AmbientLight(0xFFF8E7, 1.5);
+            // Luces mejoradas - estudio de iluminación
+            const ambient = new THREE.AmbientLight(0xFFF8E7, 0.8);
             pin3DScene.add(ambient);
 
-            const keyLight = new THREE.DirectionalLight(0xFFFFFF, 2);
-            keyLight.position.set(4, 6, 5);
+            // Key light principal
+            const keyLight = new THREE.DirectionalLight(0xFFFFFF, 1.8);
+            keyLight.position.set(5, 8, 6);
             keyLight.castShadow = true;
-            keyLight.shadow.mapSize.set(1024, 1024);
+            keyLight.shadow.mapSize.set(2048, 2048);
             keyLight.shadow.camera.near = 0.5;
-            keyLight.shadow.camera.far = 20;
-            keyLight.shadow.camera.left = -4;
-            keyLight.shadow.camera.right = 4;
-            keyLight.shadow.camera.top = 4;
-            keyLight.shadow.camera.bottom = -4;
-            keyLight.shadow.bias = -0.0005;
+            keyLight.shadow.camera.far = 30;
+            keyLight.shadow.camera.left = -5;
+            keyLight.shadow.camera.right = 5;
+            keyLight.shadow.camera.top = 5;
+            keyLight.shadow.camera.bottom = -5;
+            keyLight.shadow.bias = -0.0003;
             pin3DScene.add(keyLight);
 
-            const fillLight = new THREE.DirectionalLight(0xF5C518, 1);
-            fillLight.position.set(-3, 3, -4);
+            // Fill light cálida
+            const fillLight = new THREE.DirectionalLight(0xFFE4B5, 0.7);
+            fillLight.position.set(-4, 4, -5);
             pin3DScene.add(fillLight);
 
-            const rimLight = new THREE.DirectionalLight(0xFFF9C4, 1.2);
-            rimLight.position.set(0, -4, -5);
+            // Rim light para bordes
+            const rimLight = new THREE.DirectionalLight(0xFFF9C4, 1.0);
+            rimLight.position.set(0, -6, -7);
             pin3DScene.add(rimLight);
 
+            // Light adicional desde arriba
+            const topLight = new THREE.DirectionalLight(0xFFFFF0, 0.5);
+            topLight.position.set(0, 10, 0);
+            pin3DScene.add(topLight);
+
             // Suelo para sombras
-            const groundGeo = new THREE.PlaneGeometry(20, 20);
-            const groundMat = new THREE.ShadowMaterial({ opacity: 0.2 });
+            const groundGeo = new THREE.PlaneGeometry(30, 30);
+            const groundMat = new THREE.ShadowMaterial({ opacity: 0.15 });
             const ground = new THREE.Mesh(groundGeo, groundMat);
             ground.rotation.x = -Math.PI / 2;
-            ground.position.y = -0.6;
+            ground.position.y = -0.8;
             ground.receiveShadow = true;
             pin3DScene.add(ground);
 
-            // Construir modelo 3D según tipo de pin - ESCALADO 1.5x para mejor visibilidad
+            // Construir modelo 3D según tipo de pin
             console.log("Creating model for type:", iconType);
             pin3DCurrentModel = createPin3DModel(iconType, color);
             console.log("Model created:", pin3DCurrentModel);
-            pin3DCurrentModel.scale.setScalar(1.5);
+            pin3DCurrentModel.scale.setScalar(1.0); // Escala base 1.0
             pin3DCurrentModel.castShadow = true;
             pin3DScene.add(pin3DCurrentModel);
 
@@ -4185,41 +4193,55 @@
       }
 
       function createSaltShaker(group, metalMat, enamelMat) {
-        // Cuerpo cerámica (cilindro con tapa) - MÁS GRANDE
-        const bodyGeo = new THREE.CylinderGeometry(0.7, 0.8, 2.0, 32);
+        // Cuerpo cerámica - LatheGeometry para forma suave
+        const points = [];
+        points.push(new THREE.Vector2(0, 0));
+        points.push(new THREE.Vector2(0.65, 0));
+        points.push(new THREE.Vector2(0.68, 0.1));
+        points.push(new THREE.Vector2(0.7, 0.3));
+        points.push(new THREE.Vector2(0.72, 0.8));
+        points.push(new THREE.Vector2(0.7, 1.2));
+        points.push(new THREE.Vector2(0.68, 1.5));
+        points.push(new THREE.Vector2(0.65, 1.8));
+        points.push(new THREE.Vector2(0.65, 2.0));
+        
+        const bodyGeo = new THREE.LatheGeometry(points, 64);
         const body = new THREE.Mesh(bodyGeo, enamelMat);
-        body.position.y = 0.4;
+        body.position.y = 1.0;
         body.castShadow = true;
+        body.receiveShadow = true;
         group.add(body);
 
-        // Tapa metálica con agujeros
-        const lidGeo = new THREE.CylinderGeometry(0.76, 0.76, 0.24, 32);
+        // Tapa metálica
+        const lidGeo = new THREE.CylinderGeometry(0.82, 0.82, 0.18, 64);
         const lid = new THREE.Mesh(lidGeo, metalMat);
-        lid.position.y = 1.5;
+        lid.position.y = 2.09;
         lid.castShadow = true;
         group.add(lid);
 
-        // Agujeros en la tapa - MÁS GRANDES
-        const holeGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.3, 16);
-        for (let r = 0; r < 2; r++) {
-          for (let i = 0; i < 4; i++) {
-            const angle = (i / 4) * Math.PI * 2;
-            const radius = 0.24 + r * 0.2;
+        // Agujeros en la tapa - patrón circular
+        const holeGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.25, 16);
+        for (let r = 0; r < 3; r++) {
+          const count = 4 + r * 2;
+          for (let i = 0; i < count; i++) {
+            const angle = (i / count) * Math.PI * 2;
+            const radius = 0.18 + r * 0.15;
             const hole = new THREE.Mesh(holeGeo, metalMat);
-            hole.position.set(Math.cos(angle) * radius, 1.6, Math.sin(angle) * radius);
+            hole.position.set(Math.cos(angle) * radius, 2.15, Math.sin(angle) * radius);
+            hole.castShadow = true;
             group.add(hole);
           }
         }
 
-        // Granos de sal (esferas cayendo) - MÁS GRANDES Y MÁS
-        const grainGeo = new THREE.SphereGeometry(0.04, 12, 12);
-        const grainMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.2, metalness: 0 });
-        for (let i = 0; i < 20; i++) {
+        // Granos de sal
+        const grainGeo = new THREE.SphereGeometry(0.035, 16, 16);
+        const grainMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.15, metalness: 0 });
+        for (let i = 0; i < 24; i++) {
           const grain = new THREE.Mesh(grainGeo, grainMat);
           grain.position.set(
-            (Math.random() - 0.5) * 1.0,
-            1.8 + Math.random() * 0.6,
-            (Math.random() - 0.5) * 1.0
+            (Math.random() - 0.5) * 1.1,
+            2.2 + Math.random() * 0.8,
+            (Math.random() - 0.5) * 1.1
           );
           grain.castShadow = true;
           group.add(grain);
@@ -4227,268 +4249,319 @@
       }
 
       function createCandle(group, metalMat, enamelMat, glowMat, emissiveMat) {
-        // Cera (cilindro cónico) - MÁS GRANDE
-        const waxGeo = new THREE.CylinderGeometry(0.5, 0.6, 2.8, 32);
+        // Cera - LatheGeometry para forma cónica suave
+        const points = [];
+        points.push(new THREE.Vector2(0, 0));
+        points.push(new THREE.Vector2(0.6, 0));
+        points.push(new THREE.Vector2(0.58, 0.3));
+        points.push(new THREE.Vector2(0.55, 1.0));
+        points.push(new THREE.Vector2(0.52, 1.8));
+        points.push(new THREE.Vector2(0.5, 2.6));
+        points.push(new THREE.Vector2(0.48, 2.8));
+        
+        const waxGeo = new THREE.LatheGeometry(points, 64);
         const wax = new THREE.Mesh(waxGeo, enamelMat);
-        wax.position.y = 0.8;
+        wax.position.y = 1.4;
         wax.castShadow = true;
+        wax.receiveShadow = true;
         group.add(wax);
 
         // Mecha
-        const wickGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.3, 8);
+        const wickGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.25, 12);
         const wickMat = new THREE.MeshStandardMaterial({ color: 0x3E2723 });
         const wick = new THREE.Mesh(wickGeo, wickMat);
-        wick.position.y = 2.4;
+        wick.position.y = 2.95;
         group.add(wick);
 
-        // Llama exterior - MÁS GRANDE
-        const flameOuterGeo = new THREE.SphereGeometry(0.36, 24, 24, 0, Math.PI * 2, 0, Math.PI / 2);
-        flameOuterGeo.scale(1, 1.8, 1);
+        // Llama exterior - forma de gota suave
+        const flameOuterGeo = new THREE.SphereGeometry(0.32, 32, 32, 0, Math.PI * 2, 0, Math.PI / 2.2);
+        flameOuterGeo.scale(1, 1.9, 1);
         const flameOuter = new THREE.Mesh(flameOuterGeo, enamelMat);
-        flameOuter.position.y = 2.8;
+        flameOuter.position.y = 3.1;
+        flameOuter.castShadow = true;
         group.add(flameOuter);
 
-        // Llama interior (núcleo blanco emisivo) - MÁS GRANDE
-        const flameInnerGeo = new THREE.SphereGeometry(0.16, 24, 24, 0, Math.PI * 2, 0, Math.PI / 2);
-        flameInnerGeo.scale(1, 2, 1);
+        // Llama interior (núcleo blanco emisivo)
+        const flameInnerGeo = new THREE.SphereGeometry(0.14, 32, 32, 0, Math.PI * 2, 0, Math.PI / 2.2);
+        flameInnerGeo.scale(1, 2.1, 1);
         const flameInner = new THREE.Mesh(flameInnerGeo, emissiveMat);
-        flameInner.position.y = 2.7;
+        flameInner.position.y = 3.0;
         group.add(flameInner);
 
-        // Glow de la llama - MÁS GRANDE
-        const glowGeo = new THREE.SphereGeometry(0.7, 24, 24);
+        // Glow de la llama
+        const glowGeo = new THREE.SphereGeometry(0.65, 32, 32);
         const glow = new THREE.Mesh(glowGeo, glowMat);
-        glow.position.y = 2.6;
+        glow.position.y = 2.9;
         group.add(glow);
 
-        // Luz puntual en la llama - MÁS INTENSA
-        const pointLight = new THREE.PointLight(0xF5C518, 3, 6);
-        pointLight.position.y = 2.6;
+        // Luz puntual en la llama
+        const pointLight = new THREE.PointLight(0xF5C518, 2.5, 5);
+        pointLight.position.y = 2.9;
         pointLight.castShadow = true;
+        pointLight.shadow.mapSize.set(512, 512);
         group.add(pointLight);
       }
 
       function createFlames(group, enamelMat, glowMat, emissiveMat) {
-        // Tres lenguas de fuego (trinidad) - MÁS GRANDES
+        // Tres lenguas de fuego (trinidad) - forma de gota suave
         for (let i = 0; i < 3; i++) {
           const angle = (i - 1) * 0.6;
           const flameGroup = new THREE.Group();
           flameGroup.rotation.z = angle;
 
-          const flameGeo = new THREE.SphereGeometry(0.3, 24, 24, 0, Math.PI * 2, 0, Math.PI / 1.8);
-          flameGeo.scale(0.7, 2.2, 0.7);
+          const flameGeo = new THREE.SphereGeometry(0.28, 32, 32, 0, Math.PI * 2, 0, Math.PI / 2);
+          flameGeo.scale(0.65, 2.4, 0.65);
           const flame = new THREE.Mesh(flameGeo, enamelMat);
-          flame.position.y = 1.0;
+          flame.position.y = 1.2;
           flame.castShadow = true;
           flameGroup.add(flame);
 
           // Núcleo emisivo
-          const coreGeo = new THREE.SphereGeometry(0.14, 24, 24, 0, Math.PI * 2, 0, Math.PI / 1.8);
-          coreGeo.scale(0.7, 2.5, 0.7);
+          const coreGeo = new THREE.SphereGeometry(0.12, 32, 32, 0, Math.PI * 2, 0, Math.PI / 2);
+          coreGeo.scale(0.65, 2.6, 0.65);
           const core = new THREE.Mesh(coreGeo, emissiveMat);
-          core.position.y = 1.0;
+          core.position.y = 1.2;
           flameGroup.add(core);
 
           // Glow
-          const glowGeo = new THREE.SphereGeometry(0.6, 24, 24);
+          const glowGeo = new THREE.SphereGeometry(0.55, 32, 32);
           const glow = new THREE.Mesh(glowGeo, glowMat);
-          glow.position.y = 1.0;
+          glow.position.y = 1.2;
           flameGroup.add(glow);
 
-          flameGroup.position.x = Math.sin(angle) * 0.4;
+          flameGroup.position.x = Math.sin(angle) * 0.35;
           group.add(flameGroup);
         }
 
-        // Chispas (partículas) - MÁS GRANDES Y MÁS
-        const sparkGeo = new THREE.SphereGeometry(0.03, 12, 12);
+        // Chispas (partículas)
+        const sparkGeo = new THREE.SphereGeometry(0.025, 12, 12);
         const sparkMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.9 });
-        for (let i = 0; i < 30; i++) {
+        for (let i = 0; i < 24; i++) {
           const spark = new THREE.Mesh(sparkGeo, sparkMat);
           spark.position.set(
-            (Math.random() - 0.5) * 1.6,
-            2.4 + Math.random() * 1.6,
-            (Math.random() - 0.5) * 1.6
+            (Math.random() - 0.5) * 1.4,
+            2.2 + Math.random() * 1.4,
+            (Math.random() - 0.5) * 1.4
           );
           group.add(spark);
         }
       }
 
       function createPillar(group, metalMat, enamelMat) {
-        // Base dorada - MÁS GRANDE
-        const baseGeo = new THREE.CylinderGeometry(1.0, 1.1, 0.3, 32);
+        // Base dorada
+        const baseGeo = new THREE.CylinderGeometry(1.0, 1.1, 0.3, 64);
         const base = new THREE.Mesh(baseGeo, metalMat);
         base.position.y = -0.85;
         base.castShadow = true;
         group.add(base);
 
-        // Columna mármol azul - MÁS GRANDE
-        const columnGeo = new THREE.CylinderGeometry(0.56, 0.6, 3.2, 32);
+        // Columna mármol azul - LatheGeometry para entasis sutil
+        const points = [];
+        points.push(new THREE.Vector2(0.56, 0));
+        points.push(new THREE.Vector2(0.58, 0.3));
+        points.push(new THREE.Vector2(0.6, 1.0));
+        points.push(new THREE.Vector2(0.6, 2.2));
+        points.push(new THREE.Vector2(0.58, 3.0));
+        
+        const columnGeo = new THREE.LatheGeometry(points, 64);
         const column = new THREE.Mesh(columnGeo, enamelMat);
-        column.position.y = 0.6;
+        column.position.y = 0.9;
         column.castShadow = true;
+        column.receiveShadow = true;
         group.add(column);
 
-        // Caneluras (líneas) - MÁS GRANDES
-        const fluteGeo = new THREE.BoxGeometry(0.04, 2.8, 0.04);
-        const fluteMat = new THREE.MeshStandardMaterial({ color: 0xF5C518, metalness: 0.8, roughness: 0.2 });
-        for (let i = 0; i < 6; i++) {
-          const angle = (i / 6) * Math.PI * 2;
+        // Caneluras - géiseries doradas
+        const fluteGeo = new THREE.BoxGeometry(0.035, 2.6, 0.035);
+        const fluteMat = new THREE.MeshStandardMaterial({ color: 0xF5C518, metalness: 0.8, roughness: 0.15 });
+        for (let i = 0; i < 8; i++) {
+          const angle = (i / 8) * Math.PI * 2;
           const flute = new THREE.Mesh(fluteGeo, fluteMat);
-          flute.position.set(Math.cos(angle) * 0.52, 0.6, Math.sin(angle) * 0.52);
+          flute.position.set(Math.cos(angle) * 0.5, 0.9, Math.sin(angle) * 0.5);
+          flute.castShadow = true;
           group.add(flute);
         }
 
-        // Capitel dorado - MÁS GRANDE
-        const capitalGeo = new THREE.CylinderGeometry(0.84, 0.76, 0.4, 32);
+        // Capitel dorado
+        const capitalGeo = new THREE.CylinderGeometry(0.95, 0.85, 0.45, 64);
         const capital = new THREE.Mesh(capitalGeo, metalMat);
-        capital.position.y = 2.4;
+        capital.position.y = 2.55;
         capital.castShadow = true;
         group.add(capital);
 
-        // Cruz en capitel - MÁS GRANDE
-        const crossBarGeo = new THREE.BoxGeometry(0.6, 0.08, 0.08);
-        const crossArmGeo = new THREE.BoxGeometry(0.08, 0.4, 0.08);
-        const crossMat = new THREE.MeshStandardMaterial({ color: 0xC4703A, metalness: 0.5, roughness: 0.3 });
+        // Abaco (losa superior)
+        const abacusGeo = new THREE.CylinderGeometry(0.9, 0.9, 0.12, 64);
+        const abacus = new THREE.Mesh(abacusGeo, metalMat);
+        abacus.position.y = 2.78;
+        abacus.castShadow = true;
+        group.add(abacus);
+
+        // Cruz en capitel
+        const crossBarGeo = new THREE.BoxGeometry(0.65, 0.07, 0.07);
+        const crossArmGeo = new THREE.BoxGeometry(0.07, 0.45, 0.07);
+        const crossMat = new THREE.MeshStandardMaterial({ color: 0xC4703A, metalness: 0.6, roughness: 0.2 });
         const crossBar = new THREE.Mesh(crossBarGeo, crossMat);
-        crossBar.position.set(0, 2.6, 0);
+        crossBar.position.set(0, 2.8, 0);
+        crossBar.castShadow = true;
         group.add(crossBar);
         const crossArm = new THREE.Mesh(crossArmGeo, crossMat);
-        crossArm.position.set(0, 2.4, 0);
+        crossArm.position.set(0, 2.55, 0);
+        crossArm.castShadow = true;
         group.add(crossArm);
       }
 
       function createStaff(group, metalMat, enamelMat, emissiveMat) {
-        // Bastón curvo (tubo) - MÁS GRANDE
-        const curve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(1.2, -1.6, 0),
-          new THREE.Vector3(0.8, 0, 0),
-          new THREE.Vector3(0.2, 1.2, 0),
-          new THREE.Vector3(-0.2, 2.0, 0),
-          new THREE.Vector3(-0.6, 2.8, 0)
-        ]);
-        const tubeGeo = new THREE.TubeGeometry(curve, 64, 0.16, 16, false);
-        const tube = new THREE.Mesh(tubeGeo, enamelMat);
-        tube.castShadow = true;
-        group.add(tube);
+              // Bastón curvo - CatmullRomCurve suave
+              const curve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(1.0, -1.5, 0),
+                new THREE.Vector3(0.7, 0, 0),
+                new THREE.Vector3(0.15, 1.0, 0),
+                new THREE.Vector3(-0.15, 1.8, 0),
+                new THREE.Vector3(-0.5, 2.5, 0)
+              ]);
+              const tubeGeo = new THREE.TubeGeometry(curve, 64, 0.14, 16, false);
+              const tube = new THREE.Mesh(tubeGeo, enamelMat);
+              tube.castShadow = true;
+              tube.receiveShadow = true;
+              group.add(tube);
 
-        // Contorno metálico
-        const tubeMetalGeo = new THREE.TubeGeometry(curve, 64, 0.18, 8, false);
-        const tubeMetal = new THREE.Mesh(tubeMetalGeo, metalMat);
-        group.add(tubeMetal);
+              // Contorno metálico
+              const tubeMetalGeo = new THREE.TubeGeometry(curve, 64, 0.16, 12, false);
+              const tubeMetal = new THREE.Mesh(tubeMetalGeo, metalMat);
+              group.add(tubeMetal);
 
-        // Ovejita en la curva - MÁS GRANDE
-        const sheepBodyGeo = new THREE.SphereGeometry(0.36, 24, 24);
-        const sheepBody = new THREE.Mesh(sheepBodyGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.3 }));
-        sheepBody.position.set(-0.3, 1.4, 0.2);
-        sheepBody.scale.set(1.2, 0.9, 1);
-        sheepBody.castShadow = true;
-        group.add(sheepBody);
+              // Ovejita - geometría suave
+              const sheepBodyGeo = new THREE.SphereGeometry(0.32, 32, 32);
+              const sheepBody = new THREE.Mesh(sheepBodyGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.25 }));
+              sheepBody.position.set(-0.25, 1.2, 0.15);
+              sheepBody.scale.set(1.15, 0.85, 1);
+              sheepBody.castShadow = true;
+              group.add(sheepBody);
 
-        const sheepHeadGeo = new THREE.SphereGeometry(0.2, 24, 24);
-        const sheepHead = new THREE.Mesh(sheepHeadGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.3 }));
-        sheepHead.position.set(-0.8, 1.6, 0.1);
-        group.add(sheepHead);
+              const sheepHeadGeo = new THREE.SphereGeometry(0.18, 32, 32);
+              const sheepHead = new THREE.Mesh(sheepHeadGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.25 }));
+              sheepHead.position.set(-0.7, 1.4, 0.08);
+              group.add(sheepHead);
 
-        // Ojo
-        const eyeGeo = new THREE.SphereGeometry(0.03, 12, 12);
-        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x3E2723 });
-        const eye = new THREE.Mesh(eyeGeo, eyeMat);
-        eye.position.set(-0.9, 1.64, 0.16);
-        group.add(eye);
+              // Ojo
+              const eyeGeo = new THREE.SphereGeometry(0.025, 16, 16);
+              const eyeMat = new THREE.MeshBasicMaterial({ color: 0x3E2723 });
+              const eye = new THREE.Mesh(eyeGeo, eyeMat);
+              eye.position.set(-0.8, 1.44, 0.14);
+              group.add(eye);
 
-        // Luz en la punta del bastón - MÁS GRANDE
-        const lightGeo = new THREE.SphereGeometry(0.24, 24, 24);
-        const light = new THREE.Mesh(lightGeo, emissiveMat);
-        light.position.set(1.2, -1.4, 0);
-        group.add(light);
+              // Luz en la punta del bastón
+              const lightGeo = new THREE.SphereGeometry(0.2, 32, 32);
+              const light = new THREE.Mesh(lightGeo, emissiveMat);
+              light.position.set(1.0, -1.3, 0);
+              group.add(light);
 
-        const pointLight = new THREE.PointLight(0xF5C518, 4, 6);
-        pointLight.position.set(1.2, -1.4, 0);
-        pointLight.castShadow = true;
-        group.add(pointLight);
-      }
+              const pointLight = new THREE.PointLight(0xF5C518, 3, 5);
+              pointLight.position.set(1.0, -1.3, 0);
+              pointLight.castShadow = true;
+              pointLight.shadow.mapSize.set(512, 512);
+              group.add(pointLight);
+            }
 
       function createFish(group, metalMat, enamelMat) {
-        // Cuerpo del pez (icthys) - dos arcos que se unen - MÁS GRANDE
-        const fishCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(-1.6, 0, 0),   // cola
-          new THREE.Vector3(-0.6, 0.3, 0),
-          new THREE.Vector3(0.4, 0.5, 0), // centro
-          new THREE.Vector3(1.0, 0.3, 0),
-          new THREE.Vector3(1.6, 0, 0)     // cabeza
-        ]);
-        const fishGeo = new THREE.TubeGeometry(fishCurve, 64, 0.36, 16, false);
+        // Cuerpo del pez (icthys) - LatheGeometry para forma suave
+        const points = [];
+        points.push(new THREE.Vector2(0, 0));
+        points.push(new THREE.Vector2(0.15, 0.05));
+        points.push(new THREE.Vector2(0.35, 0.18));
+        points.push(new THREE.Vector2(0.55, 0.28));
+        points.push(new THREE.Vector2(0.68, 0.32));
+        points.push(new THREE.Vector2(0.72, 0.3));
+        points.push(new THREE.Vector2(0.68, 0.22));
+        points.push(new THREE.Vector2(0.55, 0.15));
+        points.push(new THREE.Vector2(0.35, 0.08));
+        points.push(new THREE.Vector2(0.15, 0.02));
+        points.push(new THREE.Vector2(0, 0));
+        
+        const fishGeo = new THREE.LatheGeometry(points, 64);
         const fish = new THREE.Mesh(fishGeo, enamelMat);
+        fish.rotation.z = -Math.PI / 2;
+        fish.position.x = -0.25;
         fish.castShadow = true;
+        fish.receiveShadow = true;
         group.add(fish);
 
-        // Aletas - MÁS GRANDES
-        const finGeo = new THREE.ConeGeometry(0.4, 0.5, 8);
-        const finMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(enamelMat.color).multiplyScalar(0.8), roughness: 0.2, metalness: 0.05 });
+        // Aletas - géiseries
+        const finGeo = new THREE.ConeGeometry(0.35, 0.45, 16);
+        const finMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(enamelMat.color).multiplyScalar(0.85), roughness: 0.15, metalness: 0.03 });
         const finTop = new THREE.Mesh(finGeo, finMat);
-        finTop.position.set(0.3, 0.6, 0);
+        finTop.position.set(-0.1, 0.3, 0);
         finTop.rotation.x = -Math.PI / 2;
-        finTop.rotation.z = Math.PI / 6;
+        finTop.rotation.z = Math.PI / 5;
         group.add(finTop);
 
         const finBottom = new THREE.Mesh(finGeo, finMat);
-        finBottom.position.set(0.3, -0.2, 0);
+        finBottom.position.set(-0.1, -0.2, 0);
         finBottom.rotation.x = Math.PI / 2;
-        finBottom.rotation.z = -Math.PI / 6;
+        finBottom.rotation.z = -Math.PI / 5;
         group.add(finBottom);
 
-        // Ojo - MÁS GRANDE
-        const eyeGeo = new THREE.SphereGeometry(0.08, 16, 16);
+        // Ojo
+        const eyeGeo = new THREE.SphereGeometry(0.06, 16, 16);
         const eyeMat = new THREE.MeshBasicMaterial({ color: 0x3E2723 });
         const eye = new THREE.Mesh(eyeGeo, eyeMat);
-        eye.position.set(1.3, 0.16, 0.24);
+        eye.position.set(0.62, 0.12, 0.2);
         group.add(eye);
 
-        // Cruz dorada en el cuerpo - MÁS GRANDE
-        const crossBarGeo = new THREE.BoxGeometry(0.7, 0.06, 0.06);
-        const crossArmGeo = new THREE.BoxGeometry(0.06, 0.5, 0.06);
+        // Cruz dorada en el cuerpo
+        const crossBarGeo = new THREE.BoxGeometry(0.6, 0.05, 0.05);
+        const crossArmGeo = new THREE.BoxGeometry(0.05, 0.45, 0.05);
         const crossMat = new THREE.MeshStandardMaterial({ color: 0xF5C518, metalness: 0.9, roughness: 0.1 });
         const crossBar = new THREE.Mesh(crossBarGeo, crossMat);
-        crossBar.position.set(0.2, 0.04, 0);
+        crossBar.position.set(0.15, 0.02, 0);
+        crossBar.castShadow = true;
         group.add(crossBar);
         const crossArm = new THREE.Mesh(crossArmGeo, crossMat);
-        crossArm.position.set(0.5, -0.16, 0);
+        crossArm.position.set(0.4, -0.1, 0);
+        crossArm.castShadow = true;
         group.add(crossArm);
 
-        // Escamas (líneas metálicas) - MÁS GRANDES
-        const scaleGeo = new THREE.RingGeometry(0.16, 0.3, 16);
-        const scaleMat = new THREE.MeshStandardMaterial({ color: 0xF5C518, metalness: 0.7, roughness: 0.3, side: THREE.DoubleSide });
-        for (let i = 0; i < 3; i++) {
+        // Escamas - anillos dorados
+        const scaleGeo = new THREE.RingGeometry(0.12, 0.22, 16);
+        const scaleMat = new THREE.MeshStandardMaterial({ color: 0xF5C518, metalness: 0.7, roughness: 0.2, side: THREE.DoubleSide });
+        for (let i = 0; i < 4; i++) {
           const scale = new THREE.Mesh(scaleGeo, scaleMat);
-          scale.position.set(-0.4 + i * 0.7, 0.04, 0.36);
+          scale.position.set(-0.3 + i * 0.55, 0.02, 0.28);
           scale.rotation.x = -Math.PI / 2;
           group.add(scale);
         }
       }
 
       function createAnchor(group, metalMat, enamelMat) {
-        // Aro superior - MÁS GRANDE
-        const ringGeo = new THREE.TorusGeometry(0.7, 0.1, 24, 64);
+        // Aro superior - TorusGeometry suave
+        const ringGeo = new THREE.TorusGeometry(0.65, 0.09, 32, 64);
         const ring = new THREE.Mesh(ringGeo, enamelMat);
         ring.castShadow = true;
+        ring.receiveShadow = true;
         group.add(ring);
 
         // Contorno metálico del aro
-        const ringMetalGeo = new THREE.TorusGeometry(0.7, 0.12, 24, 64);
+        const ringMetalGeo = new THREE.TorusGeometry(0.65, 0.11, 32, 64);
         const ringMetal = new THREE.Mesh(ringMetalGeo, metalMat);
         group.add(ringMetal);
 
-        // Brazo vertical (vástago) - MÁS GRANDE
-        const shankGeo = new THREE.CylinderGeometry(0.12, 0.14, 2.4, 16);
+        // Brazo vertical (vástago) - LatheGeometry
+        const points = [];
+        points.push(new THREE.Vector2(0.11, 0));
+        points.push(new THREE.Vector2(0.12, 0.4));
+        points.push(new THREE.Vector2(0.13, 1.0));
+        points.push(new THREE.Vector2(0.14, 2.2));
+        
+        const shankGeo = new THREE.LatheGeometry(points, 64);
         const shank = new THREE.Mesh(shankGeo, enamelMat);
-        shank.position.y = -0.9;
+        shank.position.y = -1.1;
         shank.castShadow = true;
+        shank.receiveShadow = true;
         group.add(shank);
 
-        // Uncas (brazos horizontales) - MÁS GRANDES
-        const flukeGeo = new THREE.BoxGeometry(1.6, 0.08, 0.24);
+        // Uncas (brazos horizontales) - formas suaves
+        const flukeGeo = new THREE.BoxGeometry(1.5, 0.07, 0.2);
         const fluke = new THREE.Mesh(flukeGeo, enamelMat);
-        fluke.position.set(0, -2.1, 0);
+        fluke.position.set(0, -2.3, 0);
         fluke.rotation.z = Math.PI / 6;
         fluke.castShadow = true;
         group.add(fluke);
@@ -4497,56 +4570,59 @@
         fluke2.rotation.z = -Math.PI / 6;
         group.add(fluke2);
 
-        // Cruz en el aro - MÁS GRANDE
-        const crossBarGeo = new THREE.BoxGeometry(1.0, 0.06, 0.06);
-        const crossArmGeo = new THREE.BoxGeometry(0.06, 1.0, 0.06);
+        // Cruz en el aro
+        const crossBarGeo = new THREE.BoxGeometry(0.95, 0.055, 0.055);
+        const crossArmGeo = new THREE.BoxGeometry(0.055, 0.95, 0.055);
         const crossMat = new THREE.MeshStandardMaterial({ color: 0xF5C518, metalness: 0.9, roughness: 0.1 });
         const crossBar = new THREE.Mesh(crossBarGeo, crossMat);
-        crossBar.position.set(0, 0.7, 0);
+        crossBar.position.set(0, 0.65, 0);
+        crossBar.castShadow = true;
         group.add(crossBar);
         const crossArm = new THREE.Mesh(crossArmGeo, crossMat);
-        crossArm.position.set(0, 0.7, 0);
+        crossArm.position.set(0, 0.65, 0);
+        crossArm.castShadow = true;
         group.add(crossArm);
 
-        // Paloma del Espíritu Santo - MÁS GRANDE
+        // Paloma del Espíritu Santo
         const doveGroup = new THREE.Group();
-        doveGroup.position.set(0, 1.0, 0);
+        doveGroup.position.set(0, 0.9, 0);
 
         // Cuerpo paloma
-        const doveBodyGeo = new THREE.SphereGeometry(0.24, 24, 24);
-        const doveBody = new THREE.Mesh(doveBodyGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.2 }));
-        doveBody.scale.set(1.5, 0.7, 1);
+        const doveBodyGeo = new THREE.SphereGeometry(0.22, 32, 32);
+        const doveBody = new THREE.Mesh(doveBodyGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.18 }));
+        doveBody.scale.set(1.6, 0.7, 1);
+        doveBody.castShadow = true;
         doveGroup.add(doveBody);
 
         // Cabeza
-        const doveHeadGeo = new THREE.SphereGeometry(0.12, 16, 16);
-        const doveHead = new THREE.Mesh(doveHeadGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.2 }));
-        doveHead.position.set(0.4, 0.1, 0);
+        const doveHeadGeo = new THREE.SphereGeometry(0.11, 16, 16);
+        const doveHead = new THREE.Mesh(doveHeadGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.18 }));
+        doveHead.position.set(0.38, 0.08, 0);
         doveGroup.add(doveHead);
 
         // Pico
-        const beakGeo = new THREE.ConeGeometry(0.025, 0.06, 8);
+        const beakGeo = new THREE.ConeGeometry(0.022, 0.055, 8);
         const beak = new THREE.Mesh(beakGeo, new THREE.MeshStandardMaterial({ color: 0xF5C518 }));
-        beak.position.set(0.28, 0.04, 0);
+        beak.position.set(0.46, 0.07, 0);
         beak.rotation.z = -Math.PI / 2;
         doveGroup.add(beak);
 
         // Alas
-        const wingGeo = new THREE.BoxGeometry(0.4, 0.01, 0.25);
-        const wingMat = new THREE.MeshStandardMaterial({ color: 0xF5F5F5, transparent: true, opacity: 0.9, roughness: 0.1 });
+        const wingGeo = new THREE.BoxGeometry(0.38, 0.008, 0.22);
+        const wingMat = new THREE.MeshStandardMaterial({ color: 0xF5F5F5, transparent: true, opacity: 0.92, roughness: 0.08 });
         const wingL = new THREE.Mesh(wingGeo, wingMat);
-        wingL.position.set(-0.05, 0, 0.15);
+        wingL.position.set(-0.04, 0, 0.14);
         wingL.rotation.y = 0.3;
         doveGroup.add(wingL);
         const wingR = wingL.clone();
-        wingR.position.z = -0.15;
+        wingR.position.z = -0.14;
         wingR.rotation.y = -0.3;
         doveGroup.add(wingR);
 
         // Ojo
         const doveEyeGeo = new THREE.SphereGeometry(0.01, 8, 8);
         const doveEye = new THREE.Mesh(doveEyeGeo, new THREE.MeshBasicMaterial({ color: 0x3E2723 }));
-        doveEye.position.set(0.24, 0.07, 0.02);
+        doveEye.position.set(0.42, 0.09, 0.018);
         doveGroup.add(doveEye);
 
         group.add(doveGroup);
@@ -4556,6 +4632,14 @@
         const originalY = doveGroup.position.y;
         group.userData.dove = doveGroup;
         group.userData.doveOriginalY = originalY;
+
+        // Highlight en ancla
+        const highlightGeo = new THREE.RingGeometry(0.58, 0.62, 32);
+        const highlightMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.3, side: THREE.DoubleSide });
+        const highlight = new THREE.Mesh(highlightGeo, highlightMat);
+        highlight.rotation.x = -Math.PI / 2;
+        highlight.position.y = 0.1;
+        group.add(highlight);
       }
 
       // Animar paloma en el loop
