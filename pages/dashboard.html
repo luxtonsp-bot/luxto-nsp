@@ -45,14 +45,15 @@
               this.camera = camera;
               this.domElement = domElement;
               this.enabled = true;
-              this.enableDamping = false;
+              this.enableDamping = true;
               this.dampingFactor = 0.05;
               this.enablePan = false;
-              this.minDistance = 2;
-              this.maxDistance = 6;
-              this.autoRotate = false;
-              this.autoRotateSpeed = 0;
-              this.target = new THREE.Vector3(0, 0.3, 0);
+              this.minDistance = 1.5;
+              this.maxDistance = 5;
+              this.autoRotate = true;
+              this.autoRotateSpeed = 0.8;
+              this.target = new THREE.Vector3(0, 0.2, 0);
+              
               this._spherical = new THREE.Spherical();
               this._sphericalDelta = new THREE.Spherical();
               this._scale = 1;
@@ -69,8 +70,7 @@
               this._state = -1;
               this._STATE = { NONE: -1, ROTATE: 0, DOLLY: 1, PAN: 2, TOUCH_ROTATE: 3, TOUCH_PAN: 4, TOUCH_DOLLY_PAN: 5 };
               this._EPS = 0.000001;
-              this._lastPosition = new THREE.Vector3();
-              this._lastQuaternion = new THREE.Quaternion();
+              
               this._bindMethods();
               this._addEventListeners();
             }
@@ -121,9 +121,29 @@
               if (!this.enabled) return;
               event.preventDefault();
               switch (this._state) {
-                case this._STATE.ROTATE: this._rotateEnd.set(event.clientX, event.clientY); this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart); this._rotateLeft(2 * Math.PI * this._rotateDelta.x / this.domElement.clientHeight); this._rotateUp(2 * Math.PI * this._rotateDelta.y / this.domElement.clientHeight); this._rotateStart.copy(this._rotateEnd); this.update(); break;
-                case this._STATE.DOLLY: this._zoomEnd.set(event.clientX, event.clientY); this._zoomDelta.subVectors(this._zoomEnd, this._zoomStart); if (this._zoomDelta.y > 0) this._dollyIn(this._getZoomScale()); else if (this._zoomDelta.y < 0) this._dollyOut(this._getZoomScale()); this._zoomStart.copy(this._zoomEnd); this.update(); break;
-                case this._STATE.PAN: this._panEnd.set(event.clientX, event.clientY); this._panDelta.subVectors(this._panEnd, this._panStart); this._pan(this._panDelta.x, this._panDelta.y); this._panStart.copy(this._panEnd); this.update(); break;
+                case this._STATE.ROTATE:
+                  this._rotateEnd.set(event.clientX, event.clientY);
+                  this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart);
+                  this._rotateLeft(2 * Math.PI * this._rotateDelta.x / this.domElement.clientHeight);
+                  this._rotateUp(2 * Math.PI * this._rotateDelta.y / this.domElement.clientHeight);
+                  this._rotateStart.copy(this._rotateEnd);
+                  this.update();
+                  break;
+                case this._STATE.DOLLY:
+                  this._zoomEnd.set(event.clientX, event.clientY);
+                  this._zoomDelta.subVectors(this._zoomEnd, this._zoomStart);
+                  if (this._zoomDelta.y > 0) this._dollyIn(this._getZoomScale());
+                  else if (this._zoomDelta.y < 0) this._dollyOut(this._getZoomScale());
+                  this._zoomStart.copy(this._zoomEnd);
+                  this.update();
+                  break;
+                case this._STATE.PAN:
+                  this._panEnd.set(event.clientX, event.clientY);
+                  this._panDelta.subVectors(this._panEnd, this._panStart);
+                  this._pan(this._panDelta.x, this._panDelta.y);
+                  this._panStart.copy(this._panEnd);
+                  this.update();
+                  break;
               }
             }
             _onMouseUp() {
@@ -142,15 +162,39 @@
               if (!this.enabled) return;
               switch (event.touches.length) {
                 case 1: this._state = this._STATE.TOUCH_ROTATE; this._rotateStart.set(event.touches[0].pageX, event.touches[0].pageY); break;
-                case 2: this._state = this._STATE.TOUCH_DOLLY_PAN; const dx = event.touches[0].pageX - event.touches[1].pageX; const dy = event.touches[0].pageY - event.touches[1].pageY; this._zoomStart.set(0, Math.sqrt(dx * dx + dy * dy)); this._panStart.set((event.touches[0].pageX + event.touches[1].pageX) / 2, (event.touches[0].pageY + event.touches[1].pageY) / 2); break;
+                case 2: this._state = this._STATE.TOUCH_DOLLY_PAN; 
+                  const dx = event.touches[0].pageX - event.touches[1].pageX;
+                  const dy = event.touches[0].pageY - event.touches[1].pageY;
+                  this._zoomStart.set(0, Math.sqrt(dx * dx + dy * dy));
+                  this._panStart.set((event.touches[0].pageX + event.touches[1].pageX) / 2, (event.touches[0].pageY + event.touches[1].pageY) / 2);
+                  break;
               }
             }
             _onTouchMove(event) {
               if (!this.enabled) return;
               event.preventDefault();
               switch (event.touches.length) {
-                case 1: this._rotateEnd.set(event.touches[0].pageX, event.touches[0].pageY); this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart); this._rotateLeft(2 * Math.PI * this._rotateDelta.x / this.domElement.clientHeight); this._rotateUp(2 * Math.PI * this._rotateDelta.y / this.domElement.clientHeight); this._rotateStart.copy(this._rotateEnd); this.update(); break;
-                case 2: const dx = event.touches[0].pageX - event.touches[1].pageX; const dy = event.touches[0].pageY - event.touches[1].pageY; this._zoomEnd.set(0, Math.sqrt(dx * dx + dy * dy)); this._zoomDelta.subVectors(this._zoomEnd, this._zoomStart); if (this._zoomDelta.y > 0) this._dollyOut(this._getZoomScale()); else if (this._zoomDelta.y < 0) this._dollyIn(this._getZoomScale()); this._panEnd.set((event.touches[0].pageX + event.touches[1].pageX) / 2, (event.touches[0].pageY + event.touches[1].pageY) / 2); this._panDelta.subVectors(this._panEnd, this._panStart); this._pan(this._panDelta.x, this._panDelta.y); this._panStart.copy(this._panEnd); this.update(); break;
+                case 1:
+                  this._rotateEnd.set(event.touches[0].pageX, event.touches[0].pageY);
+                  this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart);
+                  this._rotateLeft(2 * Math.PI * this._rotateDelta.x / this.domElement.clientHeight);
+                  this._rotateUp(2 * Math.PI * this._rotateDelta.y / this.domElement.clientHeight);
+                  this._rotateStart.copy(this._rotateEnd);
+                  this.update();
+                  break;
+                case 2:
+                  const dx = event.touches[0].pageX - event.touches[1].pageX;
+                  const dy = event.touches[0].pageY - event.touches[1].pageY;
+                  this._zoomEnd.set(0, Math.sqrt(dx * dx + dy * dy));
+                  this._zoomDelta.subVectors(this._zoomEnd, this._zoomStart);
+                  if (this._zoomDelta.y > 0) this._dollyOut(this._getZoomScale());
+                  else if (this._zoomDelta.y < 0) this._dollyIn(this._getZoomScale());
+                  this._panEnd.set((event.touches[0].pageX + event.touches[1].pageX) / 2, (event.touches[0].pageY + event.touches[1].pageY) / 2);
+                  this._panDelta.subVectors(this._panEnd, this._panStart);
+                  this._pan(this._panDelta.x, this._panDelta.y);
+                  this._panStart.copy(this._panEnd);
+                  this.update();
+                  break;
               }
             }
             _onTouchEnd() {
@@ -184,7 +228,8 @@
               this._spherical.theta += this._sphericalDelta.theta;
               this._spherical.phi += this._sphericalDelta.phi;
               this._spherical.phi = Math.max(this._EPS, Math.min(Math.PI - this._EPS, this._spherical.phi));
-              this._spherical.makeSafe();
+              // makeSafe doesn't exist, clamp manually
+              this._spherical.theta = Math.max(-Math.PI, Math.min(Math.PI, this._spherical.theta));
               this._spherical.radius *= this._scale;
               this._spherical.radius = Math.max(this.minDistance, Math.min(this.maxDistance, this._spherical.radius));
               this.target.add(this._panOffset);
