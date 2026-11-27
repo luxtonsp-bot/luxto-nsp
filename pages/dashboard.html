@@ -26,7 +26,15 @@
       href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lora:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     >
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      rel="stylesheet"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    >
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/controls/OrbitControls.js"></script>
     <style>
       :root {
         --y: #f5c518;
@@ -1349,6 +1357,150 @@
         }
       }
 
+      /* ── 3D PIN MODAL ── */
+      .pin3d-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 10001;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .pin3d-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(28, 24, 20, 0.85);
+        backdrop-filter: blur(8px);
+        animation: fadeIn 0.3s ease;
+      }
+      .pin3d-panel {
+        position: relative;
+        width: 100%;
+        max-width: 420px;
+        max-height: 90vh;
+        background: var(--paper);
+        border-radius: 24px;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        animation: slideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        display: flex;
+        flex-direction: column;
+      }
+      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes slideUp { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: none; } }
+      .pin3d-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(28, 24, 20, 0.08);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition: all var(--t);
+        z-index: 1;
+      }
+      .pin3d-close:hover {
+        background: var(--err);
+        border-color: var(--err);
+        color: white;
+        transform: rotate(90deg);
+      }
+      .pin3d-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 20px 24px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      .pin3d-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        box-shadow:
+          0 4px 16px rgba(28, 24, 20, 0.1),
+          inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      }
+      .pin3d-icon svg { width: 36px; height: 36px; }
+      .pin3d-info { flex: 1; min-width: 0; }
+      .pin3d-info h3 {
+        font-family: "Lora", serif;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--ink);
+        margin: 0 0 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pin3d-subtitle {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .pin3d-canvas-wrap {
+        position: relative;
+        height: 260px;
+        background: linear-gradient(180deg, #fffdf8 0%, var(--paper) 100%);
+        overflow: hidden;
+      }
+      #pin3DCanvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+      .pin3d-description {
+        padding: 20px 24px;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--ink2);
+        border-bottom: 1px solid var(--border);
+      }
+      .pin3d-perseverance {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 24px;
+        background: linear-gradient(135deg, rgba(245, 197, 24, 0.1), rgba(196, 112, 58, 0.08));
+        color: var(--o-dark);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .pin3d-perseverance i { color: var(--y); font-size: 16px; }
+      .pin3d-perseverance strong {
+        font-family: "Lora", serif;
+        font-size: 15px;
+        color: var(--ink);
+      }
+      /* Cursor pointer para pins clickeables */
+      .trayectoria-pin {
+        cursor: pointer;
+      }
+      .trayectoria-pin:focus-visible {
+        outline: 3px solid rgba(245, 197, 24, 0.4);
+        outline-offset: 2px;
+      }
+      @media (max-width: 480px) {
+        .pin3d-panel { max-width: 100%; border-radius: 20px; }
+        .pin3d-canvas-wrap { height: 220px; }
+        .pin3d-header { padding: 16px 20px 10px; }
+        .pin3d-icon { width: 48px; height: 48px; }
+        .pin3d-icon svg { width: 30px; height: 30px; }
+        .pin3d-description { padding: 16px 20px; font-size: 13px; }
+        .pin3d-perseverance { padding: 14px 20px; font-size: 12px; }
+      }
+
       /* ── LOADING OVERLAY ── */
       #loadingOverlay {
         position: fixed;
@@ -1721,6 +1873,32 @@
       <div class="loading-text">Cargando tu dashboard</div>
       <div class="loading-subtext">Obteniendo tus datos de asistencia y rendimiento…</div>
       <div class="loading-progress"><div class="loading-progress-fill" id="loadingProgress"></div></div>
+    </div>
+
+    <!-- 3D Pin Viewer Modal -->
+    <div id="pin3DModal" class="pin3d-modal" role="dialog" aria-modal="true" aria-labelledby="pin3DTitle" style="display: none;">
+      <div class="pin3d-backdrop" tabindex="-1"></div>
+      <div class="pin3d-panel">
+        <button class="pin3d-close" aria-label="Cerrar vista 3D" type="button">
+          <i class="fas fa-times"></i>
+        </button>
+        <div class="pin3d-header">
+          <div class="pin3d-icon" id="pin3DIcon"></div>
+          <div class="pin3d-info">
+            <h3 id="pin3DTitle">Nombre del Pin</h3>
+            <p class="pin3d-subtitle" id="pin3DSubtitle">Subtítulo</p>
+          </div>
+        </div>
+        <div class="pin3d-canvas-wrap">
+          <canvas id="pin3DCanvas" aria-label="Modelo 3D del pin interactivo"></canvas>
+        </div>
+        <div class="pin3d-description" id="pin3DDescription">
+          Descripción del pin y su significado espiritual.
+        </div>
+        <div class="pin3d-perseverance" id="pin3DPerseverance">
+          <i class="fas fa-medal"></i> <span>Tu perseverancia: <strong id="pin3DTime">—</strong></span>
+        </div>
+      </div>
     </div>
 
     <div class="bg-orb o1"></div>
@@ -2826,6 +3004,17 @@
           pin.style.setProperty("--pin-accent", pinData.color);
           pin.style.setProperty("--pin-glow", pinData.glow);
           pin.style.setProperty("--pin-gradient", pinData.gradient);
+          // Guardar datos del pin para el modal 3D
+          pin.dataset.pinId = pinData.id;
+          pin.dataset.pinIcon = pinData.icon;
+          pin.dataset.pinLabel = pinData.label;
+          pin.dataset.pinSubtitle = pinData.subtitle;
+          pin.dataset.pinColor = pinData.color;
+          pin.dataset.pinGradient = pinData.gradient;
+          pin.dataset.pinGlow = pinData.glow;
+          pin.tabIndex = 0;
+          pin.setAttribute("role", "button");
+          pin.setAttribute("aria-label", `Ver ${pinData.label} en 3D`);
 
           const iconoWrap = document.createElement("span");
           iconoWrap.className = "trayectoria-pin-icon-wrap";
@@ -2841,6 +3030,16 @@
           texto.append(titulo, caption);
           pin.append(iconoWrap, texto);
           container.appendChild(pin);
+
+          // Click / Enter para abrir modal 3D
+          const open3D = () => openPin3DModal(pinData, duracion);
+          pin.addEventListener("click", open3D);
+          pin.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              open3D();
+            }
+          });
 
           // Staggered entrance animation
           pin.style.opacity = "0";
@@ -3467,6 +3666,653 @@
           console.error('Dropdown init error:', e);
         }
       })();
+
+      /* ── 3D Pin Viewer ── */
+      const PIN_DESCRIPTIONS = {
+        salt: {
+          title: "Sal de la Tierra",
+          subtitle: "6 meses de perseverancia",
+          description: "«Ustedes son la sal de la tierra» (Mt 5,13). Como la sal da sabor y preserva, tu presencia en el grupo aporta sabor cristiano y conserva la alegría del Evangelio. El salero simboliza tu disposición a ser «sal» para los demás: discreta, humilde, pero esencial. Seis meses de fidelidad demuestran que has comenzado a encarnar esta vocación.",
+          perseverance: "Has sazonado con tu vida los primeros 6 meses de camino. ¡Que no pierda su sabor tu fe!"
+        },
+        light: {
+          title: "Luz del Mundo",
+          subtitle: "1 año de fidelidad",
+          description: "«Ustedes son la luz del mundo» (Mt 5,14). La vela encendida representa a Cristo, Luz verdadera, que arde en ti. Un año de perseverancia significa que has dejado de esconderte «bajo el celemín» (Mt 5,15) para brillar en la oscuridad. La llama viva simboliza tu fe que no se apaga, que ilumina el camino a otros jóvenes y da gloria al Padre (Mt 5,16).",
+          perseverance: "Tu luz ha brillado 365 días sin apagarse. ¡Sigue iluminando!"
+        },
+        fire: {
+          title: "Fuego del Espíritu",
+          subtitle: "2 años ardiendo",
+          description: "«Se les aparecieron lenguas como de fuego» (Hch 2,3). En Pentecostés, el Espíritu Santo descendió como fuego que purifica, transforma y envía. Dos años de compromiso significan que no solo asistes: ardes. El fuego del Espíritu te impulsa a la misión, te da valor para testimoniar y quema lo que no es de Dios. Las tres lenguas de fuego recuerdan la Trinidad que habita en ti.",
+          perseverance: "Dos años ardiendo por el Reino. ¡El Espíritu mantiene viva tu llama!"
+        },
+        pillar: {
+          title: "Columna de la Fe",
+          subtitle: "3 años sosteniendo",
+          description: "«La Iglesia, columna y fundamento de la verdad» (1 Tim 3,15). Tres años de fidelidad te convierten en pilar: quien sostiene, quien no se derrumba ante las tormentas. La columna de mármol azul simboliza la solidez doctrinal y la estabilidad en la fe. El capitel dorado con la cruz grabada indica que tu firmeza tiene un solo fundamento: Cristo crucificado y resucitado.",
+          perseverance: "Tres años siendo columna. ¡Tu fe sostiene a la comunidad!"
+        },
+        shepherd: {
+          title: "Buen Pastor",
+          subtitle: "4 años guiando",
+          description: "«Yo soy el buen pastor; el buen pastor da su vida por las ovejas» (Jn 10,11). Cuatro años de servicio te configuran con Cristo Pastor. El bastón pastoral simboliza tu responsabilidad de guiar, proteger y buscar la oveja perdida. La ovejita en la curva del bastón representa a los más pequeños del grupo que cuidas. No caminas solo: pastoreas con el Corazón de Cristo.",
+          perseverance: "Cuatro años pastoreando con amor. ¡El Buen Pastor camina contigo!"
+        },
+        fisher: {
+          title: "Pescador de Hombres",
+          subtitle: "5 años en la barca",
+          description: "«Sígueme y los haré pescadores de hombres» (Mt 4,19). El icthys (pez) era el símbolo secreto de los primeros cristianos: IESOUS CHRISTOS THEOU YIOS SOTER (Jesucristo Hijo de Dios Salvador). Cinco años de perseverancia significan que has lanzado la red muchas veces, a veces vacía, a veces llena, pero siempre obedeciendo la voz del Maestro. La cruz dorada en el pez une tu misión a la Cruz de Cristo.",
+          perseverance: "Cinco años pescando para el Cielo. ¡La red no se rompe!"
+        },
+        anchor: {
+          title: "Ancla de Esperanza",
+          subtitle: "6+ años anclado en Cristo",
+          description: "«Tenemos esta esperanza como ancla del alma, firme y segura» (Heb 6,19). Seis o más años de fidelidad te hacen ancla: quien da estabilidad a la comunidad en medio de las tormentas. El aro superior con la cruz indica que tu esperanza está crucificada y resucitada. La paloma descendiente es el Espíritu Santo que confirma tu perseverancia. Eres testigo vivo de que «el que persevere hasta el fin se salvará» (Mt 24,13).",
+          perseverance: "¡Seis o más años anclado en la Roca! Tu esperanza no defrauda."
+        }
+      };
+
+      // Estado del visor 3D
+      let pin3DScene = null;
+      let pin3DRenderer = null;
+      let pin3DCamera = null;
+      let pin3DControls = null;
+      let pin3DAnimationId = null;
+      let pin3DCurrentModel = null;
+
+      function openPin3DModal(pinData, duracion) {
+        const modal = document.getElementById("pin3DModal");
+        const desc = PIN_DESCRIPTIONS[pinData.id] || PIN_DESCRIPTIONS.salt;
+
+        // Actualizar header
+        document.getElementById("pin3DTitle").textContent = desc.title;
+        document.getElementById("pin3DSubtitle").textContent = desc.subtitle;
+        document.getElementById("pin3DDescription").textContent = desc.description;
+        document.getElementById("pin3DTime").textContent = formatMembershipDuration(duracion);
+
+        // Icono en header (reutiliza SVG del pin)
+        const iconEl = document.getElementById("pin3DIcon");
+        iconEl.innerHTML = PIN_ICONS[pinData.icon] || PIN_ICONS.seed;
+        iconEl.style.background = pinData.gradient;
+        const iconSvg = iconEl.querySelector("svg");
+        if (iconSvg) { iconSvg.style.width = "36px"; iconSvg.style.height = "36px"; }
+
+        // Mostrar modal
+        modal.style.display = "flex";
+        document.body.style.overflow = "hidden";
+
+        // Inicializar Three.js tras mostrar (para que el canvas tenga tamaño)
+        requestAnimationFrame(() => initPin3DViewer(pinData.icon, pinData.color, pinData.gradient));
+
+        // Focus en botón cerrar para accesibilidad
+        setTimeout(() => modal.querySelector(".pin3d-close").focus(), 100);
+      }
+
+      function closePin3DModal() {
+        const modal = document.getElementById("pin3DModal");
+        modal.style.display = "none";
+        document.body.style.overflow = "";
+        // Limpiar Three.js
+        if (pin3DAnimationId) cancelAnimationFrame(pin3DAnimationId);
+        if (pin3DRenderer) {
+          pin3DRenderer.dispose();
+          pin3DRenderer = null;
+        }
+        if (pin3DControls) { pin3DControls.dispose(); pin3DControls = null; }
+        if (pin3DCurrentModel) {
+          pin3DScene.remove(pin3DCurrentModel);
+          pin3DCurrentModel = null;
+        }
+        pin3DScene = null;
+        pin3DCamera = null;
+      }
+
+      function initPin3DViewer(iconType, color, gradient) {
+        const canvas = document.getElementById("pin3DCanvas");
+        if (!canvas) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const width = rect.width;
+        const height = rect.height;
+
+        // Renderer
+        pin3DRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        pin3DRenderer.setSize(width, height);
+        pin3DRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        pin3DRenderer.shadowMap.enabled = true;
+        pin3DRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        pin3DRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+        pin3DRenderer.toneMappingExposure = 1.1;
+
+        // Scene
+        pin3DScene = new THREE.Scene();
+
+        // Camera
+        pin3DCamera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+        pin3DCamera.position.set(0, 0.8, 3.5);
+
+        // Controls
+        pin3DControls = new THREE.OrbitControls(pin3DCamera, canvas);
+        pin3DControls.enableDamping = true;
+        pin3DControls.dampingFactor = 0.05;
+        pin3DControls.enablePan = false;
+        pin3DControls.minDistance = 2;
+        pin3DControls.maxDistance = 6;
+        pin3DControls.autoRotate = true;
+        pin3DControls.autoRotateSpeed = 0.5;
+        pin3DControls.target.set(0, 0.3, 0);
+
+        // Luces
+        const ambient = new THREE.AmbientLight(0xFFF8E7, 1.2);
+        pin3DScene.add(ambient);
+
+        const keyLight = new THREE.DirectionalLight(0xFFFFFF, 1.5);
+        keyLight.position.set(3, 5, 4);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(1024, 1024);
+        keyLight.shadow.camera.near = 0.5;
+        keyLight.shadow.camera.far = 20;
+        keyLight.shadow.camera.left = -3;
+        keyLight.shadow.camera.right = 3;
+        keyLight.shadow.camera.top = 3;
+        keyLight.shadow.camera.bottom = -3;
+        pin3DScene.add(keyLight);
+
+        const fillLight = new THREE.DirectionalLight(0xF5C518, 0.6);
+        fillLight.position.set(-2, 2, -3);
+        pin3DScene.add(fillLight);
+
+        const rimLight = new THREE.DirectionalLight(0xFFF9C4, 0.8);
+        rimLight.position.set(0, -3, -4);
+        pin3DScene.add(rimLight);
+
+        // Suelo sutil para sombras
+        const groundGeo = new THREE.PlaneGeometry(10, 10);
+        const groundMat = new THREE.ShadowMaterial({ opacity: 0.15 });
+        const ground = new THREE.Mesh(groundGeo, groundMat);
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.y = -0.5;
+        ground.receiveShadow = true;
+        pin3DScene.add(ground);
+
+        // Construir modelo 3D según tipo de pin
+        pin3DCurrentModel = createPin3DModel(iconType, color);
+        pin3DCurrentModel.castShadow = true;
+        pin3DScene.add(pin3DCurrentModel);
+
+        // Animación
+        function animate() {
+          pin3DAnimationId = requestAnimationFrame(animate);
+          pin3DControls.update();
+          pin3DRenderer.render(pin3DScene, pin3DCamera);
+        }
+        animate();
+
+        // Resize handler
+        const resizeHandler = () => {
+          const r = canvas.getBoundingClientRect();
+          pin3DCamera.aspect = r.width / r.height;
+          pin3DCamera.updateProjectionMatrix();
+          pin3DRenderer.setSize(r.width, r.height);
+        };
+        window.addEventListener("resize", resizeHandler);
+        // Guardar para limpieza
+        pin3DRenderer._resizeHandler = resizeHandler;
+      }
+
+      function createPin3DModel(type, color) {
+        const group = new THREE.Group();
+        const metalMat = new THREE.MeshStandardMaterial({
+          color: 0xF5C518,
+          metalness: 0.9,
+          roughness: 0.15,
+          envMapIntensity: 1.2
+        });
+        const enamelMat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(color),
+          metalness: 0.05,
+          roughness: 0.1,
+          transparent: true,
+          opacity: 0.95,
+          envMapIntensity: 1.0
+        });
+        const glowMat = new THREE.MeshBasicMaterial({
+          color: new THREE.Color(color),
+          transparent: true,
+          opacity: 0.3
+        });
+
+        switch (type) {
+          case 'seed': // Salero
+            createSaltShaker(group, metalMat, enamelMat);
+            break;
+          case 'star': // Vela
+            createCandle(group, metalMat, enamelMat, glowMat);
+            break;
+          case 'flame': // Lenguas de fuego
+            createFlames(group, enamelMat, glowMat);
+            break;
+          case 'pillar': // Columna
+            createPillar(group, metalMat, enamelMat);
+            break;
+          case 'guide': // Bastón pastoral + oveja
+            createStaff(group, metalMat, enamelMat);
+            break;
+          case 'guardian': // Pez (icthys)
+            createFish(group, metalMat, enamelMat);
+            break;
+          case 'legend': // Ancla + paloma
+            createAnchor(group, metalMat, enamelMat);
+            break;
+          default:
+            createSaltShaker(group, metalMat, enamelMat);
+        }
+        group.position.y = 0;
+        return group;
+      }
+
+      function createSaltShaker(group, metalMat, enamelMat) {
+        // Cuerpo cerámica (cilindro con tapa)
+        const bodyGeo = new THREE.CylinderGeometry(0.35, 0.4, 1.0, 32);
+        const body = new THREE.Mesh(bodyGeo, enamelMat);
+        body.position.y = 0.2;
+        body.castShadow = true;
+        group.add(body);
+
+        // Tapa metálica con agujeros
+        const lidGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.12, 32);
+        const lid = new THREE.Mesh(lidGeo, metalMat);
+        lid.position.y = 0.75;
+        lid.castShadow = true;
+        group.add(lid);
+
+        // Agujeros en la tapa
+        const holeGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.15, 16);
+        for (let r = 0; r < 2; r++) {
+          for (let i = 0; i < 4; i++) {
+            const angle = (i / 4) * Math.PI * 2;
+            const radius = 0.12 + r * 0.1;
+            const hole = new THREE.Mesh(holeGeo, metalMat);
+            hole.position.set(Math.cos(angle) * radius, 0.8, Math.sin(angle) * radius);
+            group.add(hole);
+          }
+        }
+
+        // Granos de sal (esferas pequeñas cayendo)
+        const grainGeo = new THREE.SphereGeometry(0.02, 8, 8);
+        const grainMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.3, metalness: 0 });
+        for (let i = 0; i < 12; i++) {
+          const grain = new THREE.Mesh(grainGeo, grainMat);
+          grain.position.set(
+            (Math.random() - 0.5) * 0.5,
+            0.9 + Math.random() * 0.3,
+            (Math.random() - 0.5) * 0.5
+          );
+          grain.castShadow = true;
+          group.add(grain);
+        }
+      }
+
+      function createCandle(group, metalMat, enamelMat, glowMat) {
+        // Cera (cilindro cónico)
+        const waxGeo = new THREE.CylinderGeometry(0.25, 0.3, 1.4, 32);
+        const wax = new THREE.Mesh(waxGeo, enamelMat);
+        wax.position.y = 0.4;
+        wax.castShadow = true;
+        group.add(wax);
+
+        // Mecha
+        const wickGeo = new THREE.CylinderGeometry(0.015, 0.015, 0.15, 8);
+        const wickMat = new THREE.MeshStandardMaterial({ color: 0x3E2723 });
+        const wick = new THREE.Mesh(wickGeo, wickMat);
+        wick.position.y = 1.2;
+        group.add(wick);
+
+        // Llama exterior
+        const flameOuterGeo = new THREE.SphereGeometry(0.18, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+        flameOuterGeo.scale(1, 1.8, 1);
+        const flameOuter = new THREE.Mesh(flameOuterGeo, enamelMat);
+        flameOuter.position.y = 1.4;
+        group.add(flameOuter);
+
+        // Llama interior (núcleo blanco)
+        const flameInnerGeo = new THREE.SphereGeometry(0.08, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+        flameInnerGeo.scale(1, 2, 1);
+        const flameInnerMat = new THREE.MeshStandardMaterial({ color: 0xFFF8E1, emissive: 0xFFF9C4, emissiveIntensity: 0.8, roughness: 0, metalness: 0 });
+        const flameInner = new THREE.Mesh(flameInnerGeo, flameInnerMat);
+        flameInner.position.y = 1.35;
+        group.add(flameInner);
+
+        // Glow de la llama
+        const glowGeo = new THREE.SphereGeometry(0.35, 16, 16);
+        const glow = new THREE.Mesh(glowGeo, glowMat);
+        glow.position.y = 1.3;
+        group.add(glow);
+
+        // Luz puntual en la llama
+        const pointLight = new THREE.PointLight(0xF5C518, 1.5, 3);
+        pointLight.position.y = 1.3;
+        group.add(pointLight);
+      }
+
+      function createFlames(group, enamelMat, glowMat) {
+        // Tres lenguas de fuego (trinidad)
+        for (let i = 0; i < 3; i++) {
+          const angle = (i - 1) * 0.6;
+          const flameGroup = new THREE.Group();
+          flameGroup.rotation.z = angle;
+
+          const flameGeo = new THREE.SphereGeometry(0.15, 16, 16, 0, Math.PI * 2, 0, Math.PI / 1.8);
+          flameGeo.scale(0.7, 2.2, 0.7);
+          const flame = new THREE.Mesh(flameGeo, enamelMat);
+          flame.position.y = 0.5;
+          flame.castShadow = true;
+          flameGroup.add(flame);
+
+          // Núcleo
+          const coreGeo = new THREE.SphereGeometry(0.07, 16, 16, 0, Math.PI * 2, 0, Math.PI / 1.8);
+          coreGeo.scale(0.7, 2.5, 0.7);
+          const coreMat = new THREE.MeshStandardMaterial({ color: 0xFFF8E1, emissive: 0xFFF9C4, emissiveIntensity: 1, roughness: 0, metalness: 0 });
+          const core = new THREE.Mesh(coreGeo, coreMat);
+          core.position.y = 0.5;
+          flameGroup.add(core);
+
+          // Glow
+          const glowGeo = new THREE.SphereGeometry(0.3, 16, 16);
+          const glow = new THREE.Mesh(glowGeo, glowMat);
+          glow.position.y = 0.5;
+          flameGroup.add(glow);
+
+          flameGroup.position.x = Math.sin(angle) * 0.2;
+          group.add(flameGroup);
+        }
+
+        // Chispas (partículas)
+        const sparkGeo = new THREE.SphereGeometry(0.015, 8, 8);
+        const sparkMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.9 });
+        for (let i = 0; i < 20; i++) {
+          const spark = new THREE.Mesh(sparkGeo, sparkMat);
+          spark.position.set(
+            (Math.random() - 0.5) * 0.8,
+            1.2 + Math.random() * 0.8,
+            (Math.random() - 0.5) * 0.8
+          );
+          group.add(spark);
+        }
+      }
+
+      function createPillar(group, metalMat, enamelMat) {
+        // Base dorada
+        const baseGeo = new THREE.CylinderGeometry(0.5, 0.55, 0.15, 32);
+        const base = new THREE.Mesh(baseGeo, metalMat);
+        base.position.y = -0.42;
+        base.castShadow = true;
+        group.add(base);
+
+        // Columna mármol azul
+        const columnGeo = new THREE.CylinderGeometry(0.28, 0.3, 1.6, 32);
+        const column = new THREE.Mesh(columnGeo, enamelMat);
+        column.position.y = 0.3;
+        column.castShadow = true;
+        group.add(column);
+
+        // Caneluras (líneas)
+        const fluteGeo = new THREE.BoxGeometry(0.02, 1.4, 0.02);
+        const fluteMat = new THREE.MeshStandardMaterial({ color: 0xF5C518, metalness: 0.8, roughness: 0.2 });
+        for (let i = 0; i < 6; i++) {
+          const angle = (i / 6) * Math.PI * 2;
+          const flute = new THREE.Mesh(fluteGeo, fluteMat);
+          flute.position.set(Math.cos(angle) * 0.26, 0.3, Math.sin(angle) * 0.26);
+          group.add(flute);
+        }
+
+        // Capitel dorado
+        const capitalGeo = new THREE.CylinderGeometry(0.42, 0.38, 0.2, 32);
+        const capital = new THREE.Mesh(capitalGeo, metalMat);
+        capital.position.y = 1.2;
+        capital.castShadow = true;
+        group.add(capital);
+
+        // Cruz en capitel
+        const crossBarGeo = new THREE.BoxGeometry(0.3, 0.04, 0.04);
+        const crossArmGeo = new THREE.BoxGeometry(0.04, 0.2, 0.04);
+        const crossMat = new THREE.MeshStandardMaterial({ color: 0xC4703A, metalness: 0.5, roughness: 0.3 });
+        const crossBar = new THREE.Mesh(crossBarGeo, crossMat);
+        crossBar.position.set(0, 1.3, 0);
+        group.add(crossBar);
+        const crossArm = new THREE.Mesh(crossArmGeo, crossMat);
+        crossArm.position.set(0, 1.2, 0);
+        group.add(crossArm);
+      }
+
+      function createStaff(group, metalMat, enamelMat) {
+        // Bastón curvo (tubo)
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0.6, -0.8, 0),
+          new THREE.Vector3(0.4, 0, 0),
+          new THREE.Vector3(0.1, 0.6, 0),
+          new THREE.Vector3(-0.1, 1.0, 0),
+          new THREE.Vector3(-0.3, 1.4, 0)
+        ]);
+        const tubeGeo = new THREE.TubeGeometry(curve, 64, 0.08, 16, false);
+        const tube = new THREE.Mesh(tubeGeo, enamelMat);
+        tube.castShadow = true;
+        group.add(tube);
+
+        // Contorno metálico
+        const tubeMetalGeo = new THREE.TubeGeometry(curve, 64, 0.09, 8, false);
+        const tubeMetal = new THREE.Mesh(tubeMetalGeo, metalMat);
+        group.add(tubeMetal);
+
+        // Ovejita en la curva
+        const sheepBodyGeo = new THREE.SphereGeometry(0.18, 16, 16);
+        const sheepBody = new THREE.Mesh(sheepBodyGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.4 }));
+        sheepBody.position.set(-0.15, 0.7, 0.1);
+        sheepBody.scale.set(1.2, 0.9, 1);
+        sheepBody.castShadow = true;
+        group.add(sheepBody);
+
+        const sheepHeadGeo = new THREE.SphereGeometry(0.1, 16, 16);
+        const sheepHead = new THREE.Mesh(sheepHeadGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.4 }));
+        sheepHead.position.set(-0.4, 0.8, 0.05);
+        group.add(sheepHead);
+
+        // Ojo
+        const eyeGeo = new THREE.SphereGeometry(0.015, 8, 8);
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x3E2723 });
+        const eye = new THREE.Mesh(eyeGeo, eyeMat);
+        eye.position.set(-0.45, 0.82, 0.08);
+        group.add(eye);
+
+        // Luz en la punta del bastón
+        const lightGeo = new THREE.SphereGeometry(0.12, 16, 16);
+        const lightMat = new THREE.MeshStandardMaterial({ color: 0xFFF9C4, emissive: 0xF5C518, emissiveIntensity: 1.5, roughness: 0, metalness: 0 });
+        const light = new THREE.Mesh(lightGeo, lightMat);
+        light.position.set(0.6, -0.7, 0);
+        group.add(light);
+
+        const pointLight = new THREE.PointLight(0xF5C518, 2, 3);
+        pointLight.position.set(0.6, -0.7, 0);
+        group.add(pointLight);
+      }
+
+      function createFish(group, metalMat, enamelMat) {
+        // Cuerpo del pez (icthys) - dos arcos que se unen
+        const fishCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-0.8, 0, 0),   // cola
+          new THREE.Vector3(-0.3, 0.15, 0),
+          new THREE.Vector3(0.2, 0.25, 0), // centro
+          new THREE.Vector3(0.5, 0.15, 0),
+          new THREE.Vector3(0.8, 0, 0)     // cabeza
+        ]);
+        const fishGeo = new THREE.TubeGeometry(fishCurve, 64, 0.18, 16, false);
+        const fish = new THREE.Mesh(fishGeo, enamelMat);
+        fish.castShadow = true;
+        group.add(fish);
+
+        // Aletas
+        const finGeo = new THREE.ConeGeometry(0.2, 0.25, 8);
+        const finMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(enamelMat.color).multiplyScalar(0.8), roughness: 0.2, metalness: 0.05 });
+        const finTop = new THREE.Mesh(finGeo, finMat);
+        finTop.position.set(0.15, 0.3, 0);
+        finTop.rotation.x = -Math.PI / 2;
+        finTop.rotation.z = Math.PI / 6;
+        group.add(finTop);
+
+        const finBottom = new THREE.Mesh(finGeo, finMat);
+        finBottom.position.set(0.15, -0.1, 0);
+        finBottom.rotation.x = Math.PI / 2;
+        finBottom.rotation.z = -Math.PI / 6;
+        group.add(finBottom);
+
+        // Ojo
+        const eyeGeo = new THREE.SphereGeometry(0.04, 12, 12);
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x3E2723 });
+        const eye = new THREE.Mesh(eyeGeo, eyeMat);
+        eye.position.set(0.65, 0.08, 0.12);
+        group.add(eye);
+
+        // Cruz dorada en el cuerpo
+        const crossBarGeo = new THREE.BoxGeometry(0.35, 0.03, 0.03);
+        const crossArmGeo = new THREE.BoxGeometry(0.03, 0.25, 0.03);
+        const crossMat = new THREE.MeshStandardMaterial({ color: 0xF5C518, metalness: 0.9, roughness: 0.1 });
+        const crossBar = new THREE.Mesh(crossBarGeo, crossMat);
+        crossBar.position.set(0.1, 0.02, 0);
+        group.add(crossBar);
+        const crossArm = new THREE.Mesh(crossArmGeo, crossMat);
+        crossArm.position.set(0.25, -0.08, 0);
+        group.add(crossArm);
+
+        // Escamas (líneas metálicas)
+        const scaleGeo = new THREE.RingGeometry(0.08, 0.15, 16);
+        const scaleMat = new THREE.MeshStandardMaterial({ color: 0xF5C518, metalness: 0.7, roughness: 0.3, side: THREE.DoubleSide });
+        for (let i = 0; i < 3; i++) {
+          const scale = new THREE.Mesh(scaleGeo, scaleMat);
+          scale.position.set(-0.2 + i * 0.35, 0.02, 0.18);
+          scale.rotation.x = -Math.PI / 2;
+          group.add(scale);
+        }
+      }
+
+      function createAnchor(group, metalMat, enamelMat) {
+        // Aro superior
+        const ringGeo = new THREE.TorusGeometry(0.35, 0.05, 16, 64);
+        const ring = new THREE.Mesh(ringGeo, enamelMat);
+        ring.castShadow = true;
+        group.add(ring);
+
+        // Contorno metálico del aro
+        const ringMetalGeo = new THREE.TorusGeometry(0.35, 0.06, 16, 64);
+        const ringMetal = new THREE.Mesh(ringMetalGeo, metalMat);
+        group.add(ringMetal);
+
+        // Brazo vertical (vástago)
+        const shankGeo = new THREE.CylinderGeometry(0.06, 0.07, 1.2, 16);
+        const shank = new THREE.Mesh(shankGeo, enamelMat);
+        shank.position.y = -0.45;
+        shank.castShadow = true;
+        group.add(shank);
+
+        // Uncas (brazos horizontales)
+        const flukeGeo = new THREE.BoxGeometry(0.8, 0.04, 0.12);
+        const fluke = new THREE.Mesh(flukeGeo, enamelMat);
+        fluke.position.set(0, -1.05, 0);
+        fluke.rotation.z = Math.PI / 6;
+        fluke.castShadow = true;
+        group.add(fluke);
+
+        const fluke2 = fluke.clone();
+        fluke2.rotation.z = -Math.PI / 6;
+        group.add(fluke2);
+
+        // Cruz en el aro
+        const crossBarGeo = new THREE.BoxGeometry(0.5, 0.03, 0.03);
+        const crossArmGeo = new THREE.BoxGeometry(0.03, 0.5, 0.03);
+        const crossMat = new THREE.MeshStandardMaterial({ color: 0xF5C518, metalness: 0.9, roughness: 0.1 });
+        const crossBar = new THREE.Mesh(crossBarGeo, crossMat);
+        crossBar.position.set(0, 0.35, 0);
+        group.add(crossBar);
+        const crossArm = new THREE.Mesh(crossArmGeo, crossMat);
+        crossArm.position.set(0, 0.35, 0);
+        group.add(crossArm);
+
+        // Paloma del Espíritu Santo
+        const doveGroup = new THREE.Group();
+        doveGroup.position.set(0, 0.5, 0);
+
+        // Cuerpo paloma
+        const doveBodyGeo = new THREE.SphereGeometry(0.12, 16, 16);
+        const doveBody = new THREE.Mesh(doveBodyGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.2 }));
+        doveBody.scale.set(1.5, 0.7, 1);
+        doveGroup.add(doveBody);
+
+        // Cabeza
+        const doveHeadGeo = new THREE.SphereGeometry(0.06, 12, 12);
+        const doveHead = new THREE.Mesh(doveHeadGeo, new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.2 }));
+        doveHead.position.set(0.2, 0.05, 0);
+        doveGroup.add(doveHead);
+
+        // Pico
+        const beakGeo = new THREE.ConeGeometry(0.025, 0.06, 8);
+        const beak = new THREE.Mesh(beakGeo, new THREE.MeshStandardMaterial({ color: 0xF5C518 }));
+        beak.position.set(0.28, 0.04, 0);
+        beak.rotation.z = -Math.PI / 2;
+        doveGroup.add(beak);
+
+        // Alas
+        const wingGeo = new THREE.BoxGeometry(0.4, 0.01, 0.25);
+        const wingMat = new THREE.MeshStandardMaterial({ color: 0xF5F5F5, transparent: true, opacity: 0.9, roughness: 0.1 });
+        const wingL = new THREE.Mesh(wingGeo, wingMat);
+        wingL.position.set(-0.05, 0, 0.15);
+        wingL.rotation.y = 0.3;
+        doveGroup.add(wingL);
+        const wingR = wingL.clone();
+        wingR.position.z = -0.15;
+        wingR.rotation.y = -0.3;
+        doveGroup.add(wingR);
+
+        // Ojo
+        const doveEyeGeo = new THREE.SphereGeometry(0.01, 8, 8);
+        const doveEye = new THREE.Mesh(doveEyeGeo, new THREE.MeshBasicMaterial({ color: 0x3E2723 }));
+        doveEye.position.set(0.24, 0.07, 0.02);
+        doveGroup.add(doveEye);
+
+        group.add(doveGroup);
+
+        // Animar paloma (suave flotación)
+        doveGroup.userData.float = true;
+        const originalY = doveGroup.position.y;
+        group.userData.dove = doveGroup;
+        group.userData.doveOriginalY = originalY;
+      }
+
+      // Animar paloma en el loop
+      const originalAnimate = animate;
+      function animate() {
+        pin3DAnimationId = requestAnimationFrame(animate);
+        pin3DControls.update();
+        // Animar paloma si existe
+        if (pin3DCurrentModel && pin3DCurrentModel.userData.dove) {
+          const dove = pin3DCurrentModel.userData.dove;
+          const t = Date.now() * 0.0015;
+          dove.position.y = pin3DCurrentModel.userData.doveOriginalY + Math.sin(t) * 0.05;
+          dove.rotation.y = Math.sin(t * 0.7) * 0.1;
+        }
+        pin3DRenderer.render(pin3DScene, pin3DCamera);
+      }
+
+      // Event listeners para cerrar modal
+      document.getElementById("pin3DModal").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget || e.target.closest(".pin3d-backdrop") || e.target.closest(".pin3d-close")) {
+          closePin3DModal();
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && document.getElementById("pin3DModal").style.display === "flex") {
+          closePin3DModal();
+        }
+      });
 
       /* ── Feedback select focus helper (fallback for :has) ── */
       (function () {
