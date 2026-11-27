@@ -221,94 +221,280 @@ export function getTenureMilestones(totalMonths) {
   return milestones;
 }
 
-// SVG Icons para cada tipo de pin
+// SVG Icons para cada tipo de pin — Estilo ENAMEL PIN (contorno metálico + esmalte brillante)
 export const PIN_ICONS = {
+  // 6 meses — Semilla de Luz: brote verde esmeralda brillante con contorno dorado
   seed: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <!-- Tierra -->
-    <path d="M8 38c0 5.5 4.5 10 10 10h12c5.5 0 10-4.5 10-10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-    <!-- Tallo -->
-    <path d="M24 38V22c0-3 2-5 4-5s4 2 4 5v16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-    <!-- Hojas -->
-    <path d="M20 26c-3-2-3-6 0-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-    <path d="M28 26c3-2 3-6 0-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-    <!-- Brote central -->
-    <circle cx="24" cy="18" r="4" stroke="currentColor" stroke-width="2.5" fill="currentColor" fill-opacity="0.2"/>
+    <defs>
+      <linearGradient id="seedEnamel" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#7DD37D"/>
+        <stop offset="50%" stop-color="#4CAF50"/>
+        <stop offset="100%" stop-color="#2E7D32"/>
+      </linearGradient>
+      <linearGradient id="seedMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFE082"/>
+        <stop offset="50%" stop-color="#F5C518"/>
+        <stop offset="100%" stop-color="#C4703A"/>
+      </linearGradient>
+      <radialGradient id="seedGloss" cx="30%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.6"/>
+        <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.1"/>
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <!-- Tierra (metal dorado) -->
+    <path d="M8 38c0 5.5 4.5 10 10 10h12c5.5 0 10-4.5 10-10" stroke="url(#seedMetal)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <!-- Tallo (esmalte verde) -->
+    <path d="M24 38V22c0-3 2-5 4-5s4 2 4 5v16" stroke="url(#seedEnamel)" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <!-- Hojas (esmalte con gradiente) -->
+    <path d="M20 26c-3-2-3-6 0-8" stroke="url(#seedEnamel)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <path d="M28 26c3-2 3-6 0-8" stroke="url(#seedEnamel)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <!-- Brote central (esmalte lleno + gloss) -->
+    <circle cx="24" cy="18" r="7" fill="url(#seedEnamel)" stroke="url(#seedMetal)" stroke-width="1.5"/>
+    <ellipse cx="22" cy="16" rx="3" ry="2" fill="url(#seedGloss)"/>
   </svg>`,
 
+  // 1 año — Estrella de Belén: estrella dorada brillante 8 puntas
   star: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <!-- Estrella de 8 puntas (Estrella de Belén) -->
-    <path d="M24 6 L27 18 L40 18 L30 26 L33 39 L24 32 L15 39 L18 26 L8 18 L21 18 Z" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity="0.15"/>
-    <!-- Núcleo -->
-    <circle cx="24" cy="24" r="6" stroke="currentColor" stroke-width="1.5" fill="currentColor" fill-opacity="0.3"/>
-    <!-- Brillo -->
-    <path d="M24 10 L25 14 M24 38 L25 34 M10 24 L14 25 M38 24 L34 25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
-  </svg>`,
-
-  flame: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <!-- Llama exterior -->
-    <path d="M24 40 C16 32 12 20 16 12 C20 4 24 2 24 2 C24 2 28 4 32 12 C36 20 32 32 24 40 Z" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity="0.1"/>
-    <!-- Llama interior -->
-    <path d="M24 36 C20 30 18 20 20 14 C22 8 24 6 24 6 C24 6 26 8 28 14 C30 20 28 30 24 36 Z" stroke="currentColor" stroke-width="1.5" fill="currentColor" fill-opacity="0.2"/>
-    <!-- Núcleo -->
-    <path d="M24 32 C22 28 21 22 22 18 C23 14 24 12 24 12 C24 12 25 14 26 18 C27 22 26 28 24 32 Z" fill="currentColor" fill-opacity="0.4"/>
-  </svg>`,
-
-  pillar: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <!-- Base -->
-    <rect x="10" y="36" width="28" height="6" rx="2" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity="0.15"/>
-    <!-- Columna -->
-    <rect x="16" y="10" width="16" height="28" rx="2" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity="0.1"/>
-    <!-- Capitel -->
-    <rect x="12" y="6" width="24" height="6" rx="1" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity="0.2"/>
-    <!-- Detalles columna -->
-    <line x1="20" y1="14" x2="20" y2="32" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
-    <line x1="28" y1="14" x2="28" y2="32" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
-    <!-- Cruz sutil en capitel -->
-    <line x1="24" y1="8" x2="24" y2="10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
-    <line x1="22" y1="9" x2="26" y2="9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
-  </svg>`,
-
-  guide: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <!-- Bastón de pastor / guía -->
-    <path d="M34 40 L28 12 C26 6 22 6 20 12 L14 40" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <!-- Curva superior -->
-    <path d="M20 12 C16 8 12 8 14 12" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/>
-    <!-- Luz en la punta -->
-    <circle cx="34" cy="12" r="5" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity="0.3"/>
-    <circle cx="34" cy="12" r="2.5" fill="currentColor" fill-opacity="0.5"/>
+    <defs>
+      <linearGradient id="starEnamel" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFF59D"/>
+        <stop offset="50%" stop-color="#F5C518"/>
+        <stop offset="100%" stop-color="#E09A2E"/>
+      </linearGradient>
+      <linearGradient id="starMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFF9C4"/>
+        <stop offset="50%" stop-color="#F5C518"/>
+        <stop offset="100%" stop-color="#C4703A"/>
+      </linearGradient>
+      <radialGradient id="starGloss" cx="30%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.8"/>
+        <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.2"/>
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <!-- Estrella 8 puntas (esmalte dorado) -->
+    <path d="M24 6 L27 18 L40 18 L30 26 L33 39 L24 32 L15 39 L18 26 L8 18 L21 18 Z" fill="url(#starEnamel)" stroke="url(#starMetal)" stroke-width="1.5"/>
+    <!-- Núcleo central -->
+    <circle cx="24" cy="24" r="7" fill="url(#starEnamel)" stroke="url(#starMetal)" stroke-width="1"/>
+    <circle cx="24" cy="24" r="3.5" fill="url(#starGloss)"/>
     <!-- Rayos de luz -->
-    <line x1="34" y1="4" x2="34" y2="0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
-    <line x1="38" y1="8" x2="41" y2="5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
-    <line x1="38" y1="16" x2="41" y2="19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
-    <line x1="30" y1="8" x2="27" y2="5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+    <g stroke="url(#starMetal)" stroke-width="1.5" stroke-linecap="round" opacity="0.9">
+      <line x1="24" y1="3" x2="24" y2="7"/>
+      <line x1="24" y1="41" x2="24" y2="45"/>
+      <line x1="3" y1="24" x2="7" y2="24"/>
+      <line x1="41" y1="24" x2="45" y2="24"/>
+      <line x1="8.5" y1="8.5" x2="11.5" y2="11.5"/>
+      <line x1="36.5" y1="36.5" x2="39.5" y2="39.5"/>
+      <line x1="8.5" y1="39.5" x2="11.5" y2="36.5"/>
+      <line x1="36.5" y1="11.5" x2="39.5" y2="8.5"/>
+    </g>
   </svg>`,
 
+  // 2 años — Llama Viva: llama naranja/roja con efecto fuego
+  flame: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="flameEnamel" x1="50%" y1="100%" x2="50%" y2="0%">
+        <stop offset="0%" stop-color="#FF8A65"/>
+        <stop offset="30%" stop-color="#FF7043"/>
+        <stop offset="60%" stop-color="#F4511E"/>
+        <stop offset="100%" stop-color="#E64A19"/>
+      </linearGradient>
+      <linearGradient id="flameMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFE082"/>
+        <stop offset="50%" stop-color="#E67E22"/>
+        <stop offset="100%" stop-color="#D35400"/>
+      </linearGradient>
+      <radialGradient id="flameGlow" cx="50%" cy="20%" r="60%">
+        <stop offset="0%" stop-color="#FFCC80" stop-opacity="0.5"/>
+        <stop offset="100%" stop-color="#FF8A65" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="flameGloss" cx="35%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.7"/>
+        <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.1"/>
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <!-- Glow trasero -->
+    <ellipse cx="24" cy="22" rx="14" ry="18" fill="url(#flameGlow)"/>
+    <!-- Llama exterior (esmalte) -->
+    <path d="M24 40 C16 32 12 20 16 12 C20 4 24 2 24 2 C24 2 28 4 32 12 C36 20 32 32 24 40 Z" fill="url(#flameEnamel)" stroke="url(#flameMetal)" stroke-width="1.5"/>
+    <!-- Llama interior (más clara) -->
+    <path d="M24 36 C20 30 18 20 20 14 C22 8 24 6 24 6 C24 6 26 8 28 14 C30 20 28 30 24 36 Z" fill="url(#flameEnamel)" opacity="0.8"/>
+    <!-- Núcleo blanco-amarillo -->
+    <path d="M24 32 C22 28 21 22 22 18 C23 14 24 12 24 12 C24 12 25 14 26 18 C27 22 26 28 24 32 Z" fill="#FFF8E1"/>
+    <ellipse cx="24" cy="20" rx="5" ry="7" fill="url(#flameGloss)"/>
+  </svg>`,
+
+  // 3 años — Pilar de la Comunidad: columna azul marmórea con capitel dorado
+  pillar: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="pillarEnamel" x1="0%" y1="100%" x2="0%" y2="0%">
+        <stop offset="0%" stop-color="#64B5F6"/>
+        <stop offset="50%" stop-color="#42A5F5"/>
+        <stop offset="100%" stop-color="#1E88E5"/>
+      </linearGradient>
+      <linearGradient id="pillarMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFF9C4"/>
+        <stop offset="50%" stop-color="#F5C518"/>
+        <stop offset="100%" stop-color="#C4703A"/>
+      </linearGradient>
+      <linearGradient id="capitalEnamel" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFF59D"/>
+        <stop offset="100%" stop-color="#F5C518"/>
+      </linearGradient>
+      <radialGradient id="pillarGloss" cx="25%" cy="30%" r="80%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.5"/>
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <!-- Base (metal dorado) -->
+    <rect x="10" y="36" width="28" height="6" rx="2" fill="url(#pillarMetal)" stroke="url(#pillarMetal)" stroke-width="1"/>
+    <!-- Columna (esmalte azul) -->
+    <rect x="15" y="12" width="18" height="26" rx="2" fill="url(#pillarEnamel)" stroke="url(#pillarMetal)" stroke-width="1.5"/>
+    <!-- Caneluras (líneas metálicas sutiles) -->
+    <g stroke="url(#pillarMetal)" stroke-width="0.8" opacity="0.6">
+      <line x1="20" y1="16" x2="20" y2="36"/>
+      <line x1="28" y1="16" x2="28" y2="36"/>
+    </g>
+    <!-- Capitel (esmalte dorado) -->
+    <rect x="11" y="6" width="26" height="8" rx="1.5" fill="url(#capitalEnamel)" stroke="url(#pillarMetal)" stroke-width="1.5"/>
+    <!-- Highlight en capitel -->
+    <rect x="13" y="7" width="22" height="3" rx="1" fill="url(#pillarGloss)"/>
+    <!-- Cruz sutil en capitel (metal) -->
+    <g stroke="url(#pillarMetal)" stroke-width="1.5" stroke-linecap="round" opacity="0.8">
+      <line x1="24" y1="8" x2="24" y2="12"/>
+      <line x1="21" y1="10" x2="27" y2="10"/>
+    </g>
+    <!-- Gloss en columna -->
+    <rect x="16" y="14" width="6" height="22" rx="1" fill="url(#pillarGloss)"/>
+  </svg>`,
+
+  // 4 años — Guía de Luz: bastón de pastor con luz radiante
+  guide: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="staffEnamel" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#F8BBD0"/>
+        <stop offset="50%" stop-color="#F48FB1"/>
+        <stop offset="100%" stop-color="#EC407A"/>
+      </linearGradient>
+      <linearGradient id="staffMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFF9C4"/>
+        <stop offset="50%" stop-color="#F5C518"/>
+        <stop offset="100%" stop-color="#C4703A"/>
+      </linearGradient>
+      <radialGradient id="lightGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FFF9C4" stop-opacity="0.6"/>
+        <stop offset="50%" stop-color="#F5C518" stop-opacity="0.2"/>
+        <stop offset="100%" stop-color="#F5C518" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="lightCore" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+        <stop offset="50%" stop-color="#FFF9C4" stop-opacity="0.5"/>
+        <stop offset="100%" stop-color="#F5C518" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="staffGloss" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.5"/>
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <!-- Bastón (esmalte rosa) -->
+    <path d="M34 40 L28 12 C26 6 22 6 20 12 L14 40" stroke="url(#staffEnamel)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M20 12 C16 8 12 8 14 12" stroke="url(#staffEnamel)" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <!-- Contorno metálico del bastón -->
+    <path d="M34 40 L28 12 C26 6 22 6 20 12 L14 40" stroke="url(#staffMetal)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.6"/>
+    <!-- Luz en la punta (glow) -->
+    <circle cx="27" cy="10" r="10" fill="url(#lightGlow)"/>
+    <circle cx="27" cy="10" r="6" fill="url(#lightCore)"/>
+    <circle cx="27" cy="10" r="3" fill="#FFFFFF"/>
+    <!-- Rayos de luz -->
+    <g stroke="#F5C518" stroke-width="2" stroke-linecap="round" opacity="0.8">
+      <line x1="27" y1="2" x2="27" y2="0"/>
+      <line x1="32" y1="7" x2="36" y2="4"/>
+      <line x1="32" y1="13" x2="36" y2="16"/>
+      <line x1="22" y1="7" x2="18" y2="4"/>
+      <line x1="22" y1="13" x2="18" y2="16"/>
+      <line x1="34" y1="10" x2="38" y2="10"/>
+      <line x1="20" y1="10" x2="16" y2="10"/>
+    </g>
+    <!-- Gloss en bastón -->
+    <path d="M30 38 L26 16 C25 12 21 12 19 16 L16 38" stroke="url(#staffGloss)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.4"/>
+  </svg>`,
+
+  // 5 años — Guardián del Carisma: escudo dorado con cruz y corona
   guardian: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <!-- Escudo -->
-    <path d="M24 6 L42 14 V34 C42 40 24 44 24 44 C24 44 6 40 6 34 V14 L24 6 Z" stroke="currentColor" stroke-width="2.5" fill="currentColor" fill-opacity="0.1"/>
-    <!-- Cruz en el escudo -->
-    <line x1="24" y1="14" x2="24" y2="36" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
-    <line x1="14" y1="24" x2="34" y2="24" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
-    <!-- Corona arriba -->
-    <path d="M16 10 L20 4 L24 10 L28 4 L32 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.8"/>
-    <!-- Puntos corona -->
-    <circle cx="20" cy="4" r="1.5" fill="currentColor" opacity="0.8"/>
-    <circle cx="28" cy="4" r="1.5" fill="currentColor" opacity="0.8"/>
-    <circle cx="24" cy="10" r="1.5" fill="currentColor" opacity="0.6"/>
+    <defs>
+      <linearGradient id="shieldEnamel" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#FFF59D"/>
+        <stop offset="50%" stop-color="#F5C518"/>
+        <stop offset="100%" stop-color="#E09A2E"/>
+      </linearGradient>
+      <linearGradient id="shieldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFF9C4"/>
+        <stop offset="50%" stop-color="#F5C518"/>
+        <stop offset="100%" stop-color="#C4703A"/>
+      </linearGradient>
+      <linearGradient id="crossEnamel" x1="0%" y1="100%" x2="0%" y2="0%">
+        <stop offset="0%" stop-color="#E09A2E"/>
+        <stop offset="100%" stop-color="#C4703A"/>
+      </linearGradient>
+      <radialGradient id="shieldGloss" cx="30%" cy="30%" r="80%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.6"/>
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <!-- Escudo (esmalte dorado) -->
+    <path d="M24 6 L42 14 V34 C42 40 24 44 24 44 C24 44 6 40 6 34 V14 L24 6 Z" fill="url(#shieldEnamel)" stroke="url(#shieldMetal)" stroke-width="2"/>
+    <!-- Cruz (esmalte naranja oscuro) -->
+    <g stroke="url(#crossEnamel)" stroke-width="2.5" stroke-linecap="round">
+      <line x1="24" y1="14" x2="24" y2="36"/>
+      <line x1="14" y1="24" x2="34" y2="24"/>
+    </g>
+    <!-- Corona (metal dorado) -->
+    <path d="M16 10 L20 4 L24 10 L28 4 L32 10" stroke="url(#shieldMetal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="20" cy="4" r="2" fill="url(#shieldMetal)"/>
+    <circle cx="28" cy="4" r="2" fill="url(#shieldMetal)"/>
+    <circle cx="24" cy="10" r="2" fill="url(#shieldMetal)"/>
+    <!-- Gloss en escudo -->
+    <path d="M24 10 L38 18 V30 C38 35 24 38 24 38 C24 38 10 35 10 30 V18 L24 10 Z" fill="url(#shieldGloss)" opacity="0.4"/>
   </svg>`,
 
+  // 6+ años — Leyenda Viva: silueta con aureola y estrellas
   legend: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <!-- Halo / Aureola -->
-    <circle cx="24" cy="20" r="14" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4" fill="none" opacity="0.5"/>
-    <circle cx="24" cy="20" r="10" stroke="currentColor" stroke-width="1.5" fill="none" opacity="0.3"/>
-    <!-- Silueta persona -->
-    <circle cx="24" cy="16" r="5" stroke="currentColor" stroke-width="2.5" fill="currentColor" fill-opacity="0.2"/>
-    <path d="M18 36 C18 28 22 26 24 26 C26 26 30 28 30 36" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-    <!-- Estrellas alrededor -->
-    <g opacity="0.7">
-      <polygon points="24,4 25.5,9 31,9 26.5,12 27.5,18 24,14 20.5,18 21.5,12 17,9 22.5,9" fill="currentColor" fill-opacity="0.5" stroke="currentColor" stroke-width="0.5"/>
-      <polygon points="8,22 9,25 12,25 9.5,27 10,31 8,29 6,31 6.5,27 4,25 7,25" fill="currentColor" fill-opacity="0.4" stroke="currentColor" stroke-width="0.5" transform="scale(0.6) translate(10,10)"/>
-      <polygon points="40,22 41,25 44,25 41.5,27 42,31 40,29 38,31 38.5,27 36,25 39,25" fill="currentColor" fill-opacity="0.4" stroke="currentColor" stroke-width="0.5" transform="scale(0.6) translate(40,10)"/>
+    <defs>
+      <linearGradient id="legendEnamel" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#D7CCC8"/>
+        <stop offset="50%" stop-color="#A1887F"/>
+        <stop offset="100%" stop-color="#8D6E63"/>
+      </linearGradient>
+      <linearGradient id="legendMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFF9C4"/>
+        <stop offset="50%" stop-color="#F5C518"/>
+        <stop offset="100%" stop-color="#C4703A"/>
+      </linearGradient>
+      <radialGradient id="haloGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FFF9C4" stop-opacity="0.4"/>
+        <stop offset="50%" stop-color="#F5C518" stop-opacity="0.1"/>
+        <stop offset="100%" stop-color="#F5C518" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="legendGloss" cx="30%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.5"/>
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <!-- Aureola (glow dorado) -->
+    <circle cx="24" cy="20" r="16" fill="url(#haloGlow)"/>
+    <circle cx="24" cy="20" r="12" stroke="url(#legendMetal)" stroke-width="1.5" stroke-dasharray="5 3" fill="none" opacity="0.6"/>
+    <!-- Silueta persona (esmalte marrón cálido) -->
+    <circle cx="24" cy="16" r="6" fill="url(#legendEnamel)" stroke="url(#legendMetal)" stroke-width="1.5"/>
+    <path d="M18 38 C18 30 22 28 24 28 C26 28 30 30 30 38" stroke="url(#legendEnamel)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <!-- Gloss en cabeza -->
+    <ellipse cx="22" cy="14" rx="2" ry="1.5" fill="url(#legendGloss)"/>
+    <!-- Estrellas alrededor (metal dorado) -->
+    <g fill="url(#legendMetal)">
+      <polygon points="24,2 25.5,7 31,7 26.5,10 27.5,16 24,12 20.5,16 21.5,10 17,7 22.5,7"/>
+      <polygon points="6,20 7,23 10,23 7.5,25 8,29 6,27 4,29 4.5,25 2,23 5,23" transform="scale(0.7) translate(8,8)"/>
+      <polygon points="42,20 43,23 46,23 43.5,25 44,29 42,27 40,29 40.5,25 38,23 41,23" transform="scale(0.7) translate(40,8)"/>
     </g>
   </svg>`
 };
