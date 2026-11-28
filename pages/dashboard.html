@@ -1608,30 +1608,72 @@
       }
       .tardanza-chart-controls {
         display: flex;
-        gap: 10px;
+        gap: 12px;
         align-items: center;
-        margin-bottom: 16px;
+        margin-bottom: 20px;
         flex-wrap: wrap;
       }
+      .tardanza-trim-select-wrap {
+        position: relative;
+        flex: 1;
+        min-width: 180px;
+        max-width: 260px;
+      }
       .tardanza-trim-select {
-        padding: 10px 14px;
+        appearance: none;
+        width: 100%;
+        padding: 12px 48px 12px 16px;
         border: 1.5px solid var(--border);
-        border-radius: 10px;
-        background: white;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #fff, #fffdf8);
         font-family: "Inter", sans-serif;
         font-size: 14px;
+        font-weight: 500;
         color: var(--ink);
         cursor: pointer;
-        transition: border-color var(--t);
+        transition: border-color var(--t), box-shadow var(--t), background var(--t);
+        box-shadow:
+          0 4px 14px rgba(28, 24, 20, 0.05),
+          inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      }
+      .tardanza-trim-select:hover {
+        border-color: rgba(196, 112, 58, 0.55);
+        box-shadow:
+          0 6px 20px rgba(28, 24, 20, 0.08),
+          inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        background: linear-gradient(135deg, #fffdf8, #fff9ee);
       }
       .tardanza-trim-select:focus {
         outline: none;
         border-color: var(--o);
+        box-shadow:
+          0 0 0 3px rgba(196, 112, 58, 0.18),
+          0 6px 20px rgba(28, 24, 20, 0.08),
+          inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        background: white;
+      }
+      .tardanza-trim-select-wrap::after {
+        content: "";
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        width: 8px;
+        height: 8px;
+        border-right: 2px solid var(--o);
+        border-bottom: 2px solid var(--o);
+        transform: translateY(-60%) rotate(45deg);
+        pointer-events: none;
+        transition: transform var(--t);
+      }
+      .tardanza-trim-select-wrap:has(.tardanza-trim-select:focus)::after,
+      .tardanza-trim-select-wrap.focused::after {
+        transform: translateY(-40%) rotate(-135deg);
       }
       .tardanza-trim-label {
         font-size: 13px;
         font-weight: 600;
         color: var(--muted);
+        white-space: nowrap;
       }
       .chart-empty {
         display: flex;
@@ -1642,32 +1684,51 @@
         color: var(--muted);
         font-size: 14px;
         text-align: center;
-        gap: 8px;
+        gap: 10px;
+        padding: 24px;
       }
       .chart-empty-icon {
-        font-size: 32px;
-        opacity: 0.5;
+        font-size: 40px;
+        opacity: 0.4;
+      }
+      .chart-empty-text {
+        font-weight: 500;
+      }
+      .chart-empty-sub {
+        font-size: 12px;
+        opacity: 0.7;
       }
 
       /* Leyenda colores tardanzas */
       .tardanza-legend {
         display: flex;
-        gap: 16px;
+        gap: 20px;
         justify-content: center;
-        margin-top: 12px;
+        margin-top: 16px;
         flex-wrap: wrap;
+        padding: 0 8px;
       }
       .tardanza-legend-item {
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        gap: 6px;
-        font-size: 12px;
+        gap: 8px;
+        font-size: 12.5px;
         color: var(--muted);
+        font-weight: 500;
+        padding: 4px 8px;
+        border-radius: 100px;
+        background: rgba(245, 197, 24, 0.06);
+        transition: background var(--t);
+      }
+      .tardanza-legend-item:hover {
+        background: rgba(245, 197, 24, 0.12);
       }
       .tardanza-legend-dot {
-        width: 12px;
-        height: 12px;
-        border-radius: 3px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        box-shadow: 0 0 0 2px rgba(255,255,255,0.6), 0 2px 4px rgba(0,0,0,0.08);
       }
 
       /* KAHOOT HISTORIAL */
@@ -2180,49 +2241,52 @@
               <span class="card-title-ico">📈</span> Historial de tardanzas
             </div>
             <div class="tardanza-chart-controls">
-              <span class="tardanza-trim-label">Filtrar por trimestre:</span>
-              <select
-                class="tardanza-trim-select"
-                id="tardanzaTrimSelect"
-                onchange="renderTardanzaChart()"
-              >
-                <option value="">Todos</option>
-                <option value="T1">Trimestre 1</option>
-                <option value="T2">Trimestre 2</option>
-                <option value="T3">Trimestre 3</option>
-                <option value="T4">Trimestre 4</option>
-              </select>
-            </div>
-            <div class="tardanza-chart-wrap">
-              <canvas id="tardanzaChart"></canvas>
-              <div class="chart-empty" id="tardanzaEmpty" style="display: none">
-                <span class="chart-empty-icon">📊</span>
-                <span>No hay datos de tardanzas para mostrar</span>
-              </div>
-            </div>
-            <div class="tardanza-legend">
-              <div class="tardanza-legend-item">
-                <span
-                  class="tardanza-legend-dot"
-                  style="background: rgba(46, 158, 107, 0.8)"
-                ></span>
-                ≤ 5 min (puntual)
-              </div>
-              <div class="tardanza-legend-item">
-                <span
-                  class="tardanza-legend-dot"
-                  style="background: rgba(212, 136, 26, 0.8)"
-                ></span>
-                6–10 min
-              </div>
-              <div class="tardanza-legend-item">
-                <span
-                  class="tardanza-legend-dot"
-                  style="background: rgba(217, 64, 64, 0.8)"
-                ></span>
-                &gt; 10 min
-              </div>
-            </div>
+                          <span class="tardanza-trim-label">Filtrar por trimestre:</span>
+                          <div class="tardanza-trim-select-wrap" id="tardanzaTrimSelectWrap">
+                            <select
+                              class="tardanza-trim-select"
+                              id="tardanzaTrimSelect"
+                              onchange="renderTardanzaChart()"
+                            >
+                              <option value="">Todos los trimestres</option>
+                              <option value="T1">T1 · Ene–Mar</option>
+                              <option value="T2">T2 · Abr–Jun</option>
+                              <option value="T3">T3 · Jul–Sep</option>
+                              <option value="T4">T4 · Oct–Dic</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="tardanza-chart-wrap">
+                          <canvas id="tardanzaChart"></canvas>
+                          <div class="chart-empty" id="tardanzaEmpty" style="display: none">
+                            <span class="chart-empty-icon">📊</span>
+                            <span class="chart-empty-text">Sin tardanzas registradas</span>
+                            <span class="chart-empty-sub">Tus asistencias han sido puntuales ✨</span>
+                          </div>
+                        </div>
+                        <div class="tardanza-legend">
+                          <div class="tardanza-legend-item">
+                            <span
+                              class="tardanza-legend-dot"
+                              style="background: var(--ok)"
+                            ></span>
+                            ≤ 5 min (puntual)
+                          </div>
+                          <div class="tardanza-legend-item">
+                            <span
+                              class="tardanza-legend-dot"
+                              style="background: var(--warn)"
+                            ></span>
+                            6–10 min
+                          </div>
+                          <div class="tardanza-legend-item">
+                            <span
+                              class="tardanza-legend-dot"
+                              style="background: var(--err)"
+                            ></span>
+                            &gt; 10 min
+                          </div>
+                        </div>
           </div>
         </div>
       </section>
@@ -2629,7 +2693,7 @@
           let memberSnap = await getDoc(memberRef);
 
           // 2. Fallback: buscar por email si no existe por UID
-          let data, memberId;
+          let data;
           if (!memberSnap.exists()) {
             const q = query(
               collection(db, "members"),
@@ -2642,17 +2706,16 @@
               return;
             }
             memberSnap = qSnap.docs[0];
-            memberId = memberSnap.id; // El Doc ID real es el memberId (UUID)
-          } else {
-            memberId = authUid;
           }
           data = memberSnap.data();
           memberData = data;
-          // IDs a probar al leer asistencia: UUID + authUid (sin memberIdAntiguo ni legacyId)
-          idsAsistencia = [...new Set([memberId, authUid].filter(Boolean))];
-          // Guardar AMBOS: authUid (para RTDB Kahoot/ranking) y memberId (para Firestore + asistencia)
-          realUidActual = authUid; // Auth UID para RTDB (Kahoot, ranking)
-          memberIdActual = memberId; // memberId (UUID) para Firestore Y asistencia
+          // memberId SIEMPRE es el document ID de Firestore (UUID), clave usada en asistencia/{anio}/{fecha}/{memberId}
+          const memberId = memberSnap.id;
+          // IDs a probar al leer asistencia: solo el UUID (memberId) — el authUid NO está en la ruta de asistencia
+          idsAsistencia = [memberId];
+          // Guardar: authUid para RTDB (Kahoot, ranking), memberId (UUID) para Firestore + asistencia
+          realUidActual = authUid;
+          memberIdActual = memberId;
           if (memberId !== authUid)
             console.warn(
               "UID distinto: members/" +
@@ -3146,6 +3209,21 @@
         const labels = datos.map((d) => d.fecha);
         const values = datos.map((d) => d.tardanza);
 
+        // Colores por umbral usando variables CSS
+        const colorPuntual = "rgba(46, 158, 107, 0.85)";
+        const colorPuntualBorder = "rgba(46, 158, 107, 1)";
+        const colorLeve = "rgba(212, 136, 26, 0.85)";
+        const colorLeveBorder = "rgba(212, 136, 26, 1)";
+        const colorGrave = "rgba(217, 64, 64, 0.85)";
+        const colorGraveBorder = "rgba(217, 64, 64, 1)";
+
+        const backgroundColors = values.map((v) =>
+          v > 10 ? colorGrave : v > 5 ? colorLeve : colorPuntual
+        );
+        const borderColors = values.map((v) =>
+          v > 10 ? colorGraveBorder : v > 5 ? colorLeveBorder : colorPuntualBorder
+        );
+
         if (tardanzaChart) tardanzaChart.destroy();
 
         tardanzaChart = new Chart(ctx, {
@@ -3156,38 +3234,43 @@
               {
                 label: "Tardanza (min)",
                 data: values,
-                backgroundColor: values.map((v) =>
-                  v > 10
-                    ? "rgba(217,64,64,0.8)"
-                    : v > 5
-                      ? "rgba(212,136,26,0.8)"
-                      : "rgba(46,158,107,0.8)",
-                ),
-                borderColor: values.map((v) =>
-                  v > 10
-                    ? "rgba(217,64,64,1)"
-                    : v > 5
-                      ? "rgba(212,136,26,1)"
-                      : "rgba(46,158,107,1)",
-                ),
-                borderWidth: 1,
-                borderRadius: 6,
+                backgroundColor: backgroundColors,
+                borderColor: borderColors,
+                borderWidth: 2,
+                borderRadius: 8,
                 borderSkipped: false,
+                maxBarThickness: 44,
+                minBarLength: 2,
               },
             ],
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            animation: {
+              duration: 900,
+              easing: "easeOutQuart",
+            },
+            interaction: {
+              intersect: false,
+              mode: "index",
+            },
             plugins: {
               legend: { display: false },
               tooltip: {
                 backgroundColor: "rgba(28,24,20,0.95)",
-                titleFont: { family: "Lora", size: 14 },
+                titleFont: { family: "Lora", size: 14, weight: 600 },
                 bodyFont: { family: "Inter", size: 13 },
-                padding: 12,
+                padding: 14,
+                cornerRadius: 10,
+                displayColors: false,
                 callbacks: {
-                  label: (ctx) => `Tardanza: ${ctx.raw} min`,
+                  title: (ctx) => `Asamblea del ${ctx[0].label}`,
+                  label: (ctx) => {
+                    const v = ctx.raw;
+                    let nivel = v > 10 ? "⚠ Retraso significativo" : v > 5 ? "⚡ Retraso leve" : "✅ Puntual";
+                    return `Tardanza: ${v} min  —  ${nivel}`;
+                  },
                 },
               },
             },
@@ -3197,15 +3280,30 @@
                 ticks: {
                   font: { family: "Inter", size: 11 },
                   color: "#5e554a",
-                  maxRotation: 45,
-                  minRotation: 20,
+                  maxRotation: 35,
+                  minRotation: 15,
+                  padding: 8,
                 },
               },
               y: {
                 beginAtZero: true,
+                grid: {
+                  color: "rgba(141, 132, 120, 0.1)",
+                  drawBorder: false,
+                },
                 ticks: {
                   font: { family: "Inter", size: 11 },
                   color: "#5e554a",
+                  stepSize: 5,
+                  padding: 10,
+                  callback: (value) => value + " min",
+                },
+                title: {
+                  display: true,
+                  text: "Minutos de retraso",
+                  font: { family: "Inter", size: 12, weight: 600 },
+                  color: "#5e554a",
+                  padding: { top: 16, bottom: 8 },
                 },
               },
             },
@@ -4132,6 +4230,16 @@
       (function () {
         const select = document.getElementById('feedbackAsambleaSelect');
         const wrap = document.getElementById('feedbackSelectWrap');
+        if (select && wrap) {
+          select.addEventListener('focus', () => wrap.classList.add('focused'));
+          select.addEventListener('blur', () => wrap.classList.remove('focused'));
+        }
+      })();
+
+      /* ── Tardanza trim select focus helper (fallback for :has) ── */
+      (function () {
+        const select = document.getElementById('tardanzaTrimSelect');
+        const wrap = document.getElementById('tardanzaTrimSelectWrap');
         if (select && wrap) {
           select.addEventListener('focus', () => wrap.classList.add('focused'));
           select.addEventListener('blur', () => wrap.classList.remove('focused'));
