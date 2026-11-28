@@ -36,7 +36,7 @@ assert.equal(
 assert.equal(toDateOnlyString("not-a-date"), null, "rejects invalid dates");
 assert.deepEqual(
   getTenureMilestones(29).map(({ label }) => label),
-  ["6 meses", "1 año", "2 años"],
+  ["Sal de la Tierra", "Luz del Mundo", "Fuego del Espíritu"],
   "returns every earned tenure pin",
 );
 assert.deepEqual(getTenureMilestones(5), [], "returns no pin before six months");

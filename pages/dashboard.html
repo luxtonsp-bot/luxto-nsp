@@ -3839,6 +3839,8 @@
       let pin3DLoaded = false;
       let pin3DLoaderPromise = null;
       let pin3DCanvas = null;
+      // Namespace Three.js para evitar conflictos de scope en módulos
+      let T = null;
 
       // Cargar Three.js y dependencias como módulos ES (vendorizados)
       async function ensureThreeLoaded() {
@@ -3848,12 +3850,16 @@
         pin3DLoaderPromise = (async () => {
           try {
             const base = '../assets/vendor/';
-            // Cargar Three.js core
-            await import(base + 'three.module.js');
-            // Cargar OrbitControls, SVGLoader, RoomEnvironment
-            await import(base + 'OrbitControls.js');
-            await import(base + 'SVGLoader.js');
-            await import(base + 'RoomEnvironment.js');
+            const [core, oc, sl, re] = await Promise.all([
+              import(base + 'three.module.js'),
+              import(base + 'OrbitControls.js'),
+              import(base + 'SVGLoader.js'),
+              import(base + 'RoomEnvironment.js')
+            ]);
+            T = { ...core };
+            T.OrbitControls = oc.OrbitControls;
+            T.SVGLoader = sl.SVGLoader;
+            T.RoomEnvironment = re.RoomEnvironment;
             pin3DLoaded = true;
             console.log('Three.js vendor modules loaded');
           } catch (err) {
@@ -3961,128 +3967,135 @@
       }
 
       async function setupThree(width, height, iconType, color, gradient) {
-        try {
-          console.log("Setting up Three.js with size:", width, height);
+              try {
+                console.log("Setting up Three.js with size:", width, height);
 
-          // Renderer
-          pin3DRenderer = new THREE.WebGLRenderer({ canvas: pin3DCanvas, antialias: true, alpha: true });
-          pin3DRenderer.setSize(width, height);
-          pin3DRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-          pin3DRenderer.shadowMap.enabled = true;
-          pin3DRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
-          pin3DRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-          pin3DRenderer.toneMappingExposure = 1.0;
+                // Renderer
+                pin3DRenderer = new T.WebGLRenderer({ canvas: pin3DCanvas, antialias: true, alpha: true });
+                pin3DRenderer.setSize(width, height);
+                pin3DRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                pin3DRenderer.shadowMap.enabled = true;
+                pin3DRenderer.shadowMap.type = T.PCFSoftShadowMap;
+                pin3DRenderer.toneMapping = T.ACESFilmicToneMapping;
+                pin3DRenderer.toneMappingExposure = 1.0;
 
-          // Scene
-          pin3DScene = new THREE.Scene();
+                // Scene
+                pin3DScene = new T.Scene();
 
-          // Environment map (RoomEnvironment) for PBR metals
-          const pmremGenerator = new THREE.PMREMGenerator(pin3DRenderer);
-          pmremGenerator.compileEquirectangularShader();
-          const roomEnv = new THREE.RoomEnvironment();
-          const envMap = pmremGenerator.fromScene(roomEnv).texture;
-          pin3DScene.environment = envMap;
-          roomEnv.dispose();
+                // Environment map (RoomEnvironment) for PBR metals
+                const pmremGenerator = new T.PMREMGenerator(pin3DRenderer);
+                pmremGenerator.compileEquirectangularShader();
+                const roomEnv = new T.RoomEnvironment();
+                const envMap = pmremGenerator.fromScene(roomEnv).texture;
+                pin3DScene.environment = envMap;
+                roomEnv.dispose();
 
-          // Camera - ajustada para mejor vista sin zoom excesivo
-          pin3DCamera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-          pin3DCamera.position.set(0, 0.3, 2.2);
+                // Camera - ajustada para mejor vista sin zoom excesivo
+                pin3DCamera = new T.PerspectiveCamera(45, width / height, 0.1, 100);
+                pin3DCamera.position.set(0, 0, 2.3);
 
-          // Controls (OrbitControls con damping, límites de inclinación)
-          pin3DControls = new THREE.OrbitControls(pin3DCamera, pin3DCanvas);
-          pin3DControls.enableDamping = true;
-          pin3DControls.dampingFactor = 0.05;
-          pin3DControls.enablePan = false;
-          pin3DControls.minDistance = 1.2;
-          pin3DControls.maxDistance = 4;
-          pin3DControls.autoRotate = true;
-          pin3DControls.autoRotateSpeed = 0.5;
-          // Limitar inclinación vertical para no mostrar el reverso
-          pin3DControls.minPolarAngle = Math.PI / 6;   // 30° desde arriba
-          pin3DControls.maxPolarAngle = Math.PI * 5 / 6; // 150° desde arriba
-          pin3DControls.target.set(0, 0.15, 0);
+                // Controls (OrbitControls con damping, límites de inclinación y azimuth)
+                pin3DControls = new T.OrbitControls(pin3DCamera, pin3DCanvas);
+                pin3DControls.enableDamping = true;
+                pin3DControls.dampingFactor = 0.05;
+                pin3DControls.enablePan = false;
+                pin3DControls.minDistance = 1.2;
+                pin3DControls.maxDistance = 4;
+                pin3DControls.autoRotate = false;
+                // Limitar inclinación vertical para no mostrar el reverso
+                pin3DControls.minPolarAngle = Math.PI / 6;   // 30° desde arriba
+                pin3DControls.maxPolarAngle = Math.PI * 5 / 6; // 150° desde arriba
+                // Limitar rotación horizontal
+                pin3DControls.minAzimuthAngle = -Math.PI / 3;
+                pin3DControls.maxAzimuthAngle = Math.PI / 3;
+                pin3DControls.target.set(0, 0, 0);
 
-          // Luces - estudio de iluminación
-          const ambient = new THREE.AmbientLight(0xFFF8E7, 0.6);
-          pin3DScene.add(ambient);
+                // Luces - estudio de iluminación
+                const ambient = new T.AmbientLight(0xFFF8E7, 0.6);
+                pin3DScene.add(ambient);
 
-          // Key light principal
-          const keyLight = new THREE.DirectionalLight(0xFFFFFF, 1.8);
-          keyLight.position.set(5, 8, 6);
-          keyLight.castShadow = true;
-          keyLight.shadow.mapSize.set(2048, 2048);
-          keyLight.shadow.camera.near = 0.5;
-          keyLight.shadow.camera.far = 30;
-          keyLight.shadow.camera.left = -5;
-          keyLight.shadow.camera.right = 5;
-          keyLight.shadow.camera.top = 5;
-          keyLight.shadow.camera.bottom = -5;
-          keyLight.shadow.bias = -0.0003;
-          pin3DScene.add(keyLight);
+                // Key light principal
+                const keyLight = new T.DirectionalLight(0xFFFFFF, 1.8);
+                keyLight.position.set(5, 8, 6);
+                keyLight.castShadow = true;
+                keyLight.shadow.mapSize.set(2048, 2048);
+                keyLight.shadow.camera.near = 0.5;
+                keyLight.shadow.camera.far = 30;
+                keyLight.shadow.camera.left = -5;
+                keyLight.shadow.camera.right = 5;
+                keyLight.shadow.camera.top = 5;
+                keyLight.shadow.camera.bottom = -5;
+                keyLight.shadow.bias = -0.0003;
+                pin3DScene.add(keyLight);
 
-          // Fill light cálida
-          const fillLight = new THREE.DirectionalLight(0xFFE4B5, 0.7);
-          fillLight.position.set(-4, 4, -5);
-          pin3DScene.add(fillLight);
+                // Fill light cálida
+                const fillLight = new T.DirectionalLight(0xFFE4B5, 0.7);
+                fillLight.position.set(-4, 4, -5);
+                pin3DScene.add(fillLight);
 
-          // Rim light para bordes
-          const rimLight = new THREE.DirectionalLight(0xFFF9C4, 1.0);
-          rimLight.position.set(0, -6, -7);
-          pin3DScene.add(rimLight);
+                // Rim light para bordes
+                const rimLight = new T.DirectionalLight(0xFFF9C4, 1.0);
+                rimLight.position.set(0, -6, -7);
+                pin3DScene.add(rimLight);
 
-          // Light adicional desde arriba
-          const topLight = new THREE.DirectionalLight(0xFFFFF0, 0.5);
-          topLight.position.set(0, 10, 0);
-          pin3DScene.add(topLight);
+                // Light adicional desde arriba
+                const topLight = new T.DirectionalLight(0xFFFFF0, 0.5);
+                topLight.position.set(0, 10, 0);
+                pin3DScene.add(topLight);
 
-          // Suelo para sombras de contacto suaves
-          const groundGeo = new THREE.PlaneGeometry(30, 30);
-          const groundMat = new THREE.ShadowMaterial({ opacity: 0.15 });
-          const ground = new THREE.Mesh(groundGeo, groundMat);
-          ground.rotation.x = -Math.PI / 2;
-          ground.position.y = -0.8;
-          ground.receiveShadow = true;
-          pin3DScene.add(ground);
+                // Suelo para sombras de contacto suaves
+                const groundGeo = new T.PlaneGeometry(30, 30);
+                const groundMat = new T.ShadowMaterial({ opacity: 0.15 });
+                const ground = new T.Mesh(groundGeo, groundMat);
+                ground.rotation.x = -Math.PI / 2;
+                ground.position.y = -0.8;
+                ground.receiveShadow = true;
+                pin3DScene.add(ground);
 
-          // Construir modelo 3D según tipo de pin (usa SVG + ExtrudeGeometry)
-          console.log("Creating model for type:", iconType);
-          pin3DCurrentModel = await createPin3DModelFromSVG(iconType, color);
-          console.log("Model created:", pin3DCurrentModel);
+                // Construir modelo 3D según tipo de pin (usa SVG + ExtrudeGeometry)
+                console.log("Creating model for type:", iconType);
+                pin3DCurrentModel = await createPin3DModelFromSVG(iconType, color);
+                console.log("Model created:", pin3DCurrentModel);
 
-          // Auto-encuadre: ajustar cámara al bounding box del modelo
-          fitCameraToModel(pin3DCurrentModel, width, height);
+                // Auto-encuadre: ajustar cámara al bounding box del modelo
+                fitCameraToModel(pin3DCurrentModel, width, height);
 
-          pin3DCurrentModel.castShadow = true;
-          pin3DScene.add(pin3DCurrentModel);
+                pin3DCurrentModel.castShadow = true;
+                pin3DScene.add(pin3DCurrentModel);
 
-          // Respetar prefers-reduced-motion
-          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          const autoRotateSpeed = prefersReduced ? 0 : 0.5;
-          if (pin3DControls) pin3DControls.autoRotateSpeed = autoRotateSpeed;
+                // Respetar prefers-reduced-motion
+                const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-          // Animación
-          function animate() {
-            pin3DAnimationId = requestAnimationFrame(animate);
-            pin3DControls.update();
-            pin3DRenderer.render(pin3DScene, pin3DCamera);
-          }
-          animate();
+                // Animación con rotación suave manual
+                function animate() {
+                  pin3DAnimationId = requestAnimationFrame(animate);
+                  pin3DControls.update();
+                  // Rotación suave automática solo si el usuario no está arrastrando
+                  if (!pin3DControls.enablePan && !prefersReduced) {
+                    const t = performance.now() / 1000 * 0.8;
+                    if (pin3DCurrentModel) {
+                      pin3DCurrentModel.rotation.y = Math.sin(t) * 0.35;
+                    }
+                  }
+                  pin3DRenderer.render(pin3DScene, pin3DCamera);
+                }
+                animate();
 
-          // Resize handler
-          pin3DResizeHandler = () => {
-            const r = pin3DCanvas.getBoundingClientRect();
-            if (r.width > 0 && r.height > 0) {
-              pin3DCamera.aspect = r.width / r.height;
-              pin3DCamera.updateProjectionMatrix();
-              pin3DRenderer.setSize(r.width, r.height);
+                // Resize handler
+                pin3DResizeHandler = () => {
+                  const r = pin3DCanvas.getBoundingClientRect();
+                  if (r.width > 0 && r.height > 0) {
+                    pin3DCamera.aspect = r.width / r.height;
+                    pin3DCamera.updateProjectionMatrix();
+                    pin3DRenderer.setSize(r.width, r.height);
+                  }
+                };
+                window.addEventListener("resize", pin3DResizeHandler);
+                console.log("Three.js setup complete");
+              } catch (err) {
+                console.error("Error in setupThree:", err);
+              }
             }
-          };
-          window.addEventListener("resize", pin3DResizeHandler);
-          
-          console.log("Three.js setup complete");
-        } catch (err) {
-          console.error("Error in setupThree:", err);
-        }
       }
 
       // Crear modelo 3D desde SVG usando SVGLoader + ExtrudeGeometry
@@ -4101,32 +4114,14 @@
         const svgUrl = '../assets/pins/' + svgFile;
 
         // Cargar SVG (SVGLoader usa callbacks, envolvemos en Promise)
-        const loader = new THREE.SVGLoader();
+        const loader = new T.SVGLoader();
         const svgData = await new Promise((resolve, reject) => {
           loader.load(svgUrl, resolve, undefined, reject);
         });
 
-        // Crear shapes del SVG
-        const shapes = svgData.paths.map(path => {
-          const shape = path.toShapes(true);
-          return shape;
-        }).flat();
-
-        // Extruir shapes
-        const extrudeSettings = {
-          depth: 0.06,
-          bevelEnabled: true,
-          bevelSize: 0.012,
-          bevelThickness: 0.012,
-          bevelSegments: 3,
-          curveSegments: 24
-        };
-
-        const group = new THREE.Group();
-
         // Materiales
-        const pinColor = new THREE.Color(color);
-        const enamelMat = new THREE.MeshPhysicalMaterial({
+        const pinColor = new T.Color(color);
+        const enamelMat = new T.MeshPhysicalMaterial({
           color: pinColor,
           metalness: 0.0,
           roughness: 0.25,
@@ -4134,88 +4129,108 @@
           clearcoatRoughness: 0.1,
           envMapIntensity: 1.0
         });
-        const metalMat = new THREE.MeshStandardMaterial({
+        const metalMat = new T.MeshStandardMaterial({
           color: 0xF5C518,
           metalness: 1.0,
           roughness: 0.25,
           envMapIntensity: 1.0
         });
 
-        // Base del pin (escudo/disco extruido)
-        const baseGeo = new THREE.CylinderGeometry(0.62, 0.62, 0.06, 64);
-        const baseMesh = new THREE.Mesh(baseGeo, enamelMat);
-        baseMesh.position.y = -0.03;
+        // Base del pin (disco mirando a +Z): CylinderGeometry con rotation.x = PI/2
+        const baseGeo = new T.CylinderGeometry(0.62, 0.62, 0.06, 96);
+        const baseMesh = new T.Mesh(baseGeo, enamelMat);
+        baseMesh.rotation.x = Math.PI / 2;
+        baseMesh.position.z = -0.03;
         baseMesh.castShadow = true;
         baseMesh.receiveShadow = true;
-        group.add(baseMesh);
 
-        // Aro metálico (TorusGeometry)
-        const ringGeo = new THREE.TorusGeometry(0.62, 0.025, 32, 96);
-        const ringMesh = new THREE.Mesh(ringGeo, metalMat);
-        ringMesh.position.y = -0.03;
+        // Aro metálico (TorusGeometry) en z=0
+        const ringGeo = new T.TorusGeometry(0.62, 0.03, 32, 96);
+        const ringMesh = new T.Mesh(ringGeo, metalMat);
+        ringMesh.position.z = 0;
         ringMesh.castShadow = true;
         ringMesh.receiveShadow = true;
-        group.add(ringMesh);
 
-        // Extruir cada shape del icono
-        const iconGroup = new THREE.Group();
-        shapes.forEach(shape => {
-          const geo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
-          geo.scale(1/512, -1/512, 1); // Invertir Y, escalar de 512 a unidades Three.js
-          geo.center();
-          const mesh = new THREE.Mesh(geo, metalMat);
-          mesh.position.y = 0.05; // Un poco por encima de la base
+        // Icono: extruir shapes del SVG con UNIDADES SVG (px)
+        const iconGroup = new T.Group();
+        const shapes = [];
+        for (const path of svgData.paths) {
+          const sh = T.SVGLoader.createShapes(path);
+          shapes.push(...sh);
+        }
+
+        const extrudeSettings = {
+          depth: 40,
+          bevelEnabled: true,
+          bevelThickness: 6,
+          bevelSize: 6,
+          bevelSegments: 3,
+          curveSegments: 24
+        };
+
+        for (const shape of shapes) {
+          const geo = new T.ExtrudeGeometry(shape, extrudeSettings);
+          const mesh = new T.Mesh(geo, metalMat);
           mesh.castShadow = true;
           mesh.receiveShadow = true;
           iconGroup.add(mesh);
-        });
+        }
 
         // Centrar y escalar el icono para que quepa en la base
-        const box = new THREE.Box3().setFromObject(iconGroup);
-        const size = box.getSize(new THREE.Vector3());
+        const box = new T.Box3().setFromObject(iconGroup);
+        const size = box.getSize(new T.Vector3());
+        const center = box.getCenter(new T.Vector3());
         const maxDim = Math.max(size.x, size.y);
         if (maxDim > 0) {
-          const scale = 0.95 / maxDim; // 95% del radio de la base
-          iconGroup.scale.setScalar(scale);
+          const scale = 0.75 / maxDim; // 75% del radio de la base
+          iconGroup.position.set(-center.x, -center.y, -center.z);
+          const iconRoot = new T.Group();
+          iconRoot.add(iconGroup);
+          iconRoot.scale.set(scale, -scale, scale); // flip Y aquí
+          iconRoot.position.z = (size.z * scale) / 2; // apoya sobre cara frontal del disco (z=0)
+          iconRoot.castShadow = true;
+          iconRoot.receiveShadow = true;
         }
-        // Re-centrar después de escalar
-        iconGroup.position.y = 0.05;
-        group.add(iconGroup);
 
-        group.position.y = 0;
+        // Grupo completo
+        const group = new T.Group();
+        group.add(baseMesh);
+        group.add(ringMesh);
+        group.add(iconRoot);
+        group.position.set(0, 0, 0);
         return group;
       }
 
       // Auto-encuadre: ajustar cámara al modelo
-      function fitCameraToModel(model, width, height) {
-        const box = new THREE.Box3().setFromObject(model);
-        const size = box.getSize(new THREE.Vector3());
-        const center = box.getCenter(new THREE.Vector3());
-        
-        // Si el modelo está vacío o muy pequeño, usar defaults
-        if (size.x === 0 || size.y === 0 || size.z === 0) {
-          pin3DCamera.position.set(0, 0.15, 2.2);
-          pin3DControls.target.set(0, 0.15, 0);
-          pin3DControls.minDistance = 1.2;
-          pin3DControls.maxDistance = 4;
-          pin3DControls.update();
-          return;
-        }
-        
-        const maxDim = Math.max(size.x, size.y, size.z);
-        const fov = pin3DCamera.fov * (Math.PI / 180);
-        let distance = maxDim / (2 * Math.tan(fov / 2));
-        distance *= 1.5; // Margen extra más generoso
-        
-        // Clamp distance to reasonable range
-        distance = Math.max(1.5, Math.min(distance, 5));
-        
-        pin3DCamera.position.set(center.x, center.y, center.z + distance);
-        pin3DControls.target.copy(center);
-        pin3DControls.minDistance = distance * 0.4;
-        pin3DControls.maxDistance = distance * 4;
-        pin3DControls.update();
-      }
+            function fitCameraToModel(model, width, height) {
+              const box = new T.Box3().setFromObject(model);
+              const size = box.getSize(new T.Vector3());
+              const center = box.getCenter(new T.Vector3());
+
+              // Si el modelo está vacío o muy pequeño, usar defaults
+              if (size.x === 0 || size.y === 0 || size.z === 0) {
+                pin3DCamera.position.set(0, 0, 2.3);
+                pin3DControls.target.set(0, 0, 0);
+                pin3DControls.minDistance = 1.2;
+                pin3DControls.maxDistance = 4;
+                pin3DControls.update();
+                return;
+              }
+
+              const maxDim = Math.max(size.x, size.y, size.z);
+              const fov = pin3DCamera.fov * (Math.PI / 180);
+              let distance = maxDim / (2 * Math.tan(fov / 2));
+              distance *= 1.5; // Margen extra más generoso
+
+              // Clamp distance to reasonable range
+              distance = Math.max(1.5, Math.min(distance, 5));
+
+              pin3DCamera.position.set(center.x, center.y, center.z + distance);
+              pin3DControls.target.copy(center);
+              pin3DControls.minDistance = distance * 0.4;
+              pin3DControls.maxDistance = distance * 4;
+              pin3DControls.update();
+            }
 
       // Event listeners para cerrar modal
       document.getElementById("pin3DModal").addEventListener("click", (e) => {
