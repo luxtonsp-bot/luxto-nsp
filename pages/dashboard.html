@@ -2693,7 +2693,7 @@
           let memberSnap = await getDoc(memberRef);
 
           // 2. Fallback: buscar por email si no existe por UID
-          let data;
+          let data, memberId;
           if (!memberSnap.exists()) {
             const q = query(
               collection(db, "members"),
@@ -2706,16 +2706,17 @@
               return;
             }
             memberSnap = qSnap.docs[0];
+            memberId = memberSnap.id; // El Doc ID real es el memberId (UUID)
+          } else {
+            memberId = authUid;
           }
           data = memberSnap.data();
           memberData = data;
-          // memberId SIEMPRE es el document ID de Firestore (UUID), clave usada en asistencia/{anio}/{fecha}/{memberId}
-          const memberId = memberSnap.id;
-          // IDs a probar al leer asistencia: solo el UUID (memberId) — el authUid NO está en la ruta de asistencia
-          idsAsistencia = [memberId];
-          // Guardar: authUid para RTDB (Kahoot, ranking), memberId (UUID) para Firestore + asistencia
-          realUidActual = authUid;
-          memberIdActual = memberId;
+          // IDs a probar al leer asistencia: UUID + authUid (sin memberIdAntiguo ni legacyId)
+          idsAsistencia = [...new Set([memberId, authUid].filter(Boolean))];
+          // Guardar AMBOS: authUid (para RTDB Kahoot/ranking) y memberId (para Firestore + asistencia)
+          realUidActual = authUid; // Auth UID para RTDB (Kahoot, ranking)
+          memberIdActual = memberId; // memberId (UUID) para Firestore Y asistencia
           if (memberId !== authUid)
             console.warn(
               "UID distinto: members/" +
