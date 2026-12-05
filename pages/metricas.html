@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Métricas del Grupo — Luz de Cristo</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/logo_luxto.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/logo_luxto.png">
+  <link rel="apple-touch-icon" href="../assets/images/logo_luxto.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lora:ital,wght@0,500;0,600;1,500&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/portal.css">
+  <link rel="stylesheet" href="../assets/css/metricas.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script type="module" src="../assets/js/auth-permissions.js"></script>
+</head>
+<body>
+
+<header id="topbar">
+  <div class="topbar-inner">
+    <a href="dashboard.html" class="topbar-logo">
+      <img src="../assets/images/logo_luxto.png" alt="Logo" onerror="this.onerror=null;this.style.display='none'">
+      <span class="topbar-logo-name">Luz de Cristo</span>
+    </a>
+    <span class="topbar-badge">📊 Métricas</span>
+    <div class="topbar-sep"></div>
+    <span id="topbarPeriodo" class="topbar-periodo">Año 2026</span>
+    <div class="topbar-sep"></div>
+    <button class="btn-logout" onclick="cerrarSesion()" type="button">⎋ Salir</button>
+  </div>
+</header>
+
+<main class="container" id="mainContainer">
+
+  <!-- SELECTOR DE AÑO (sticky bajo topbar) -->
+  <div class="year-selector-bar" id="yearSelectorBar">
+    <label for="yearSelect" class="year-label">Período:</label>
+    <select id="yearSelect" class="year-select" onchange="cambiarAnio(window.db)"></select>
+    <button id="btnExportCSV" class="btn btn-secondary btn-sm" onclick="exportarCSV()" type="button">📥 CSV</button>
+    <button id="btnExportPDF" class="btn btn-secondary btn-sm" onclick="exportarPDF()" type="button">📄 PDF</button>
+  </div>
+
+  <!-- TABS PRINCIPALES -->
+  <div class="tab-container main-tabs">
+    <div class="tabs" id="mainTabs">
+      <button class="tab-button active" data-tab="metricas" type="button">📊 Métricas</button>
+      <button class="tab-button" data-tab="calendario" type="button">📅 Calendario Planificación</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       TAB 1: MÉTRICAS
+       ═══════════════════════════════════ -->
+  <div class="tab-content active" id="tab-metricas">
+
+    <!-- ALERTAS -->
+    <div id="alertasContainer" class="alertas-container" style="display:none;"></div>
+
+    <!-- KPIs GLOBALES -->
+    <section class="kpi-grid" id="kpiGrid" aria-label="Indicadores clave">
+      <!-- Se llena dinámicamente -->
+    </section>
+
+    <!-- FILTROS TABLA MAESTRA -->
+    <section class="card filtros-card">
+      <div class="filtros-header">
+        <h3 class="card-title">👥 Tabla Maestra de Asambleístas</h3>
+        <div class="filtros-controles">
+          <div class="search-wrap">
+            <input type="search" id="tablaSearch" placeholder="Buscar por nombre, email..." class="search-input">
+            <span class="search-icon">🔍</span>
+          </div>
+          <select id="filtroRol" class="filtro-select">
+            <option value="">Todos los roles</option>
+            <option value="coordinador">Coordinador</option>
+            <option value="servidor">Servidor</option>
+            <option value="apoyo">Apoyo</option>
+            <option value="miembro">Miembro</option>
+          </select>
+          <select id="filtroEstado" class="filtro-select">
+            <option value="">Todos los estados</option>
+            <option value="activo">Activo</option>
+            <option value="perseverante">Perseverante</option>
+            <option value="inactivo">Inactivo</option>
+          </select>
+          <select id="filtroCluster" class="filtro-select">
+            <option value="">Todos los perfiles (reglas)</option>
+            <option value="comprometidos_puntuales">🟢 Comprometidos Puntuales</option>
+            <option value="comprometidos_tardones">🟡 Comprometidos Tardones</option>
+            <option value="intermitentes_puntuales">🟠 Intermitentes Puntuales</option>
+            <option value="en_riesgo">🔴 En Riesgo</option>
+            <option value="inactivos">⚫ Inactivos</option>
+            <option value="otros">⚪ Otros</option>
+          </select>
+          <select id="filtroRiesgo" class="filtro-select">
+            <option value="">Todos los riesgos</option>
+            <option value="ALTO">🔴 Alto</option>
+            <option value="MEDIO">🟡 Medio</option>
+            <option value="BAJO">🟢 Bajo</option>
+            <option value="ESTABLE">⚪ Estable</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABLA MAESTRA -->
+    <section class="card tabla-maestra-card">
+      <section class="table-wrapper" id="tablaWrapper" aria-label="Tabla de métricas; desplázate para ver todas las columnas" tabindex="0">
+        <table id="tablaMaestra" class="tabla-maestra">
+          <caption class="sr-only">Métricas individuales de asistencia, puntualidad, antigüedad y participación</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-sort="nombre">👤 Asambleísta</th>
+              <th scope="col" data-sort="rol">🎭 Rol</th>
+              <th scope="col" data-sort="estadoAnioActual">📍 Estado</th>
+              <th scope="col" data-sort="antigüedadMeses">📅 Antigüedad</th>
+              <th scope="col" data-sort="pines">✦ Pines</th>
+              <th scope="col" data-sort="totalEvaluables">📋 Eval.</th>
+              <th scope="col" data-sort="presentes">✅ Pres.</th>
+              <th scope="col" data-sort="ausentes">❌ Aus.</th>
+              <th scope="col" data-sort="pctAsistencia">📈 % Asis.</th>
+              <th scope="col" data-sort="tardanzas">⏰ Tard.</th>
+              <th scope="col" data-sort="pctTardanzas">📊 % Tard.</th>
+              <th scope="col" data-sort="minTardanzaPromedio">⏱ Min Prom</th>
+              <th scope="col" data-sort="perfilPuntualidad">🎯 Perfil</th>
+              <th scope="col" data-sort="rachaPresentes">🔥 Racha Pres.</th>
+              <th scope="col" data-sort="kahootPuntosAnuales">🏆 KAH.</th>
+              <th scope="col" data-sort="kahootPctAciertos">🎯 % Ac.</th>
+              <th scope="col" data-sort="rankingGlobalPos">🥇 Rank</th>
+              <th scope="col" data-sort="riskScore">⚠️ Riesgo</th>
+              <th scope="col" data-sort="cluster">🎨 Perfil / grupo ML</th>
+              <th scope="col" data-sort="ultimaAsistencia">🕐 Última</th>
+              <th scope="col" class="acciones-col">⚙️</th>
+            </tr>
+          </thead>
+          <tbody id="tablaBody"></tbody>
+        </table>
+      </section>
+      <div class="table-pagination" id="tablaPagination">
+        <span class="pagination-info" id="paginationInfo"></span>
+        <div class="pagination-controls">
+          <button id="prevPage" class="btn btn-sm btn-secondary" type="button" disabled>Anterior</button>
+          <button id="nextPage" class="btn btn-sm btn-secondary" type="button" disabled>Siguiente</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRÁFICOS - GRID RESPONSIVE -->
+    <section class="charts-grid" id="chartsGrid">
+
+      <!-- Relación entre asistencia y minutos promedio de tardanza -->
+      <div class="chart-card chart-wide chart-scatter" id="chartScatterWrap">
+        <div class="chart-header">
+          <h4 class="chart-title">🎯 Perfiles de comportamiento (ML)</h4>
+          <p class="chart-desc">Cada punto es una persona. K-means agrupa por asistencia, frecuencia de tardanzas y minutos promedio por llegada tarde; los grupos se recalculan al cambiar Firestore. X = asistencia % y Y = minutos promedio. El perfil por reglas se conserva en la tabla y los filtros.</p>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="chartScatter"></canvas></div>
+        <div class="chart-legend" id="legendScatter"></div>
+      </div>
+
+      <!-- 2. Distribución de tardanzas -->
+      <div class="chart-card" id="chartTardinessDistributionWrap">
+        <div class="chart-header">
+          <h4 class="chart-title">⏰ Distribución de minutos de tardanza</h4>
+          <p class="chart-desc">Cada barra cuenta las llegadas tarde registradas en un intervalo de 5 minutos.</p>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="chartTardinessDistribution"></canvas></div>
+      </div>
+
+      <!-- 3. Asistencia por sábado -->
+      <div class="chart-card" id="chartSaturdayAttendanceWrap">
+        <div class="chart-header">
+          <h4 class="chart-title">👥 Asistencia en cada sábado</h4>
+          <p class="chart-desc">Personas presentes en cada sábado con asamblea. El punto muestra el total de ese día.</p>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="chartSaturdayAttendance"></canvas></div>
+      </div>
+
+      <!-- 4. Tardanzas por mes -->
+      <div class="chart-card chart-wide" id="chartMonthlyTardanzasWrap">
+        <div class="chart-header">
+          <h4 class="chart-title">📅 Llegadas tarde por mes</h4>
+          <p class="chart-desc">Cantidad de llegadas tarde registrada cada mes; el eje vertical usa el mismo conteo para todos los meses.</p>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="chartMonthlyTardanzas"></canvas></div>
+      </div>
+
+      <!-- 4. Pie: Estados -->
+      <div class="chart-card" id="chartPieEstadosWrap">
+        <div class="chart-header">
+          <h4 class="chart-title">📍 Estado de participación</h4>
+          <p class="chart-desc">Miembros según su clasificación actual.</p>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="chartPieEstados"></canvas></div>
+      </div>
+
+      <!-- 5. Pie: grupos ML -->
+      <div class="chart-card" id="chartPieClustersWrap">
+        <div class="chart-header">
+          <h4 class="chart-title">🎨 Distribución por grupo ML</h4>
+          <p class="chart-desc">Cantidad de asambleístas en cada grupo K-means, incluido el grupo sin datos evaluables.</p>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="chartPieClusters"></canvas></div>
+      </div>
+
+      <!-- 6. Línea: Asistencia Mensual -->
+      <div class="chart-card" id="chartLineAsistenciaWrap">
+        <div class="chart-header">
+          <h4 class="chart-title">📈 Asistencia media mensual</h4>
+          <p class="chart-desc">Promedio del porcentaje de asistencia por asambleísta; meses sin evaluables quedan vacíos.</p>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="chartLineAsistencia"></canvas></div>
+      </div>
+
+      <!-- 7. Barras: Top 10 Tardones -->
+      <div class="chart-card chart-wide" id="chartBarTopTardonesWrap">
+        <div class="chart-header">
+          <h4 class="chart-title">🏆 Mayores tasas de tardanzas</h4>
+          <p class="chart-desc">Porcentaje sobre sus asistencias. El color y el detalle identifican el grupo ML de cada persona.</p>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="chartBarTopTardones"></canvas></div>
+      </div>
+
+      <!-- 8. Heatmap: grupos ML vs mes -->
+      <div class="chart-card chart-wide" id="chartHeatmapWrap">
+        <div class="chart-header">
+          <h4 class="chart-title">🔥 Asistencia mensual por grupo ML</h4>
+          <p class="chart-desc">Cada fila muestra la asistencia mensual de un grupo ML; las etiquetas y colores coinciden con la leyenda inferior. Los grupos sin datos evaluables se omiten.</p>
+        </div>
+        <div class="chart-canvas-wrap heatmap-canvas"><canvas id="chartHeatmap"></canvas></div>
+        <div class="chart-legend" id="legendHeatmap"></div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- ═══════════════════════════════════
+       TAB 2: CALENDARIO PLANIFICACIÓN (Estilo Notion)
+       ═══════════════════════════════════ -->
+  <div class="tab-content" id="tab-calendario">
+
+    <div class="card calendario-card">
+      <div class="calendario-header">
+        <div class="cal-nav">
+          <button id="calPrevMonth" class="btn btn-ghost btn-sm" type="button">‹ Mes anterior</button>
+          <h3 id="calMonthTitle" class="cal-month-title">Junio 2026</h3>
+          <button id="calNextMonth" class="btn btn-ghost btn-sm" type="button">Mes siguiente ›</button>
+        </div>
+        <div class="cal-legend">
+          <span class="cal-legend-item"><span class="cal-dot-legend" style="background:#2dba6f"></span> Asamblea confirmada</span>
+          <span class="cal-legend-item"><span class="cal-dot-legend" style="background:#C4703A"></span> Sugerencia</span>
+          <span class="cal-legend-item"><span class="cal-dot-legend" style="background:#F5C518"></span> Sugerencia confirmada</span>
+          <span class="cal-legend-item"><span class="cal-dot-legend" style="background:#8d8478"></span> Archivado</span>
+        </div>
+      </div>
+
+      <!-- GRID SEMANAL -->
+      <div class="cal-grid" id="calGrid">
+        <div class="cal-weekdays" id="calWeekdays"></div>
+        <div class="cal-weeks" id="calWeeks"></div>
+      </div>
+
+      <!-- ACCIONES RÁPIDAS -->
+      <div class="cal-actions">
+        <button id="btnNuevaSugerencia" class="btn btn-primary" type="button">💡 Nueva sugerencia</button>
+        <button id="btnIrPlanificacion" class="btn btn-secondary" type="button">📝 Ir a Planificación</button>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<!-- MODAL DÍA (Calendario) -->
+<div class="modal-overlay" id="calModal" role="dialog" aria-modal="true" aria-labelledby="calModalTitle">
+  <div class="modal-panel cal-modal-panel">
+    <button class="modal-close" id="calModalClose" type="button" aria-label="Cerrar">×</button>
+    <div class="cal-modal-header">
+      <h3 id="calModalTitle">Fecha</h3>
+      <span id="calModalFecha" class="cal-modal-fecha"></span>
+    </div>
+    <div class="cal-modal-body" id="calModalBody">
+      <!-- Contenido dinámico -->
+    </div>
+    <div class="cal-modal-actions" id="calModalActions">
+      <!-- Botones dinámicos -->
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SUGERENCIA (Nueva/Editar) -->
+<div class="modal-overlay" id="sugerenciaModal" role="dialog" aria-modal="true" aria-labelledby="sugModalTitle">
+  <div class="modal-panel sug-modal-panel">
+    <button class="modal-close" id="sugModalClose" type="button" aria-label="Cerrar">×</button>
+    <h3 id="sugModalTitle">💡 Nueva sugerencia</h3>
+    <form id="sugerenciaForm">
+      <input type="hidden" id="sugFecha">
+      <input type="hidden" id="sugId">
+      <div class="form-group">
+        <label for="sugTemas">Temas (uno por línea):</label>
+        <textarea id="sugTemas" rows="4" placeholder="Ej.&#10;Amor al prójimo&#10;Vida de oración&#10;Servicio comunitario" required></textarea>
+      </div>
+      <div class="form-group">
+        <label for="sugNotas">Notas adicionales:</label>
+        <textarea id="sugNotas" rows="2" placeholder="Contexto, ponentes sugeridos, materiales necesarios..."></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" onclick="cerrarSugerenciaModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">💾 Guardar sugerencia</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Cargando métricas...</div>
+  <div class="loading-subtext">Procesando datos de asistencia, KAHOOT y Clusters</div>
+  <div class="loading-progress"><div class="loading-progress-fill" id="loadingProgress"></div></div>
+</div>
+
+<script type="module">
+import {
+  auth, onAuthStateChanged, db, collection, doc, getDoc, onSnapshot, query, updateDoc, where, fsTS
+} from '../assets/js/firebase-init.js';
+import { subscribeMetricsPipeline } from '../assets/js/metrics-engine.js';
+import {
+  createChart, prepareScatterChartData, prepareTardinessDistributionChart,
+  prepareSaturdayAttendanceChart, prepareMonthlyTardanzasChart,
+  preparePieChartData, prepareHorizontalBarChart,
+  prepareHeatmapData, getClusterLabel, getClusterColor, destroyChartsInContainer,
+  CHART_COLORS
+} from '../assets/js/chart-helpers.js';
+import {
+  generateMonthGrid, loadCalendarMonth, setupCalendarListeners,
+  renderDayCell, renderDayModal, saveSuggestion, deleteSuggestion,
+  checkAndShowPlanificacionNotification, markSuggestionsUsedOnSave,
+  DIAS_SEMANA
+} from '../assets/js/calendar-engine.js';
+import { AuthPermissions } from '../assets/js/auth-permissions.js';
+
+const metricsFirestore = { collection, doc, getDoc, onSnapshot, query, where };
+
+/* ═══════════════════════════════════════════════════════════════
+   ESTADO GLOBAL
+   ═══════════════════════════════════════════════════════════════ */
+
+let currentYear = new Date().getFullYear();
+let currentMonthKey = getMonthKey();
+let allMemberMetrics = [];
+let filteredMetrics = [];
+let charts = {};
+let calUnsub = null;
+let tablaPage = 1;
+const TABLA_PAGE_SIZE = 25;
+let currentSort = { key: 'pctAsistencia', desc: true };
+let stickyHeader = null;
+let stickyHeaderFrame = null;
+let metricsUnsubscribe = null;
+let metricsSubscriptionGeneration = 0;
+window.addEventListener('pagehide', () => {
+  metricsUnsubscribe?.();
+  metricsUnsubscribe = null;
+});
+/* ═══════════════════════════════════════════════════════════════
+   UTILIDADES
+   ═══════════════════════════════════════════════════════════════ */
+
+function getMonthKey(date = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit' }).format(date);
+}
+
+function getLimaDateStr(date = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+}
+
+function toast(msg, tipo = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + tipo;
+  setTimeout(() => t.className = '', 3500);
+}
+
+function showLoading(show, progress = 0) {
+  const overlay = document.getElementById('loadingOverlay');
+  if (show) {
+    overlay.classList.remove('hidden');
+    document.getElementById('loadingProgress').style.width = progress + '%';
+  } else {
+    overlay.classList.add('hidden');
+  }
+}
+
+function cerrarSesion() {
+  auth.signOut().then(() => window.location.href = 'login.html');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   INICIALIZACIÓN
+   ═══════════════════════════════════════════════════════════════ */
+
+document.addEventListener('DOMContentLoaded', async () => {
+  // Mostrar loading mientras inicializa Firebase
+  showLoading(true, 5);
+
+  // Inicializar selector de años
+  initYearSelector();
+
+  // Tabs principales
+  document.querySelectorAll('#mainTabs .tab-button').forEach(btn => {
+    btn.addEventListener('click', () => switchMainTab(btn.dataset.tab));
+  });
+
+  // Filtros tabla
+  document.getElementById('tablaSearch').addEventListener('input', debounce(aplicarFiltros, 300));
+  ['filtroRol', 'filtroEstado', 'filtroCluster', 'filtroRiesgo'].forEach(id => {
+    document.getElementById(id).addEventListener('change', aplicarFiltros);
+  });
+
+  // Paginación
+  document.getElementById('prevPage').addEventListener('click', () => cambiarPagina(-1));
+  document.getElementById('nextPage').addEventListener('click', () => cambiarPagina(1));
+
+  // Ordenación tabla
+  document.querySelectorAll('#tablaMaestra th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => ordenarTabla(th.dataset.sort));
+  });
+
+  // Calendario navegación
+  document.getElementById('calPrevMonth').addEventListener('click', () => cambiarMesCalendario(-1));
+  document.getElementById('calNextMonth').addEventListener('click', () => cambiarMesCalendario(1));
+
+  // Modal calendario
+  document.getElementById('calModalClose').addEventListener('click', cerrarCalModal);
+  document.getElementById('calModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) cerrarCalModal();
+  });
+
+  // Modal sugerencia
+  document.getElementById('sugModalClose').addEventListener('click', cerrarSugerenciaModal);
+  document.getElementById('sugerenciaModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) cerrarSugerenciaModal();
+  });
+  document.getElementById('sugerenciaForm').addEventListener('submit', guardarSugerencia);
+
+  // Acciones calendario
+  document.getElementById('btnNuevaSugerencia').addEventListener('click', () => abrirSugerenciaModal(currentMonthKey + '-01'));
+  document.getElementById('btnIrPlanificacion').addEventListener('click', () => window.open('planificacion.html', '_blank'));
+
+  // Exportación
+  document.getElementById('btnExportCSV').addEventListener('click', exportarCSV);
+  document.getElementById('btnExportPDF').addEventListener('click', exportarPDF);
+
+  window.db = db; // Exponer globalmente para handlers inline (onchange)
+  initStickyTableHeader();
+
+  // Auth
+  onAuthStateChanged(auth, async (user) => {
+    metricsUnsubscribe?.();
+    metricsUnsubscribe = null;
+    if (!user) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    console.log('[DEBUG] User authenticated:', user.uid, user.email);
+
+    try {
+      await AuthPermissions.initStaffPermissionCheck();
+      const rol = await AuthPermissions.getUserRole(user.uid);
+      console.log('[DEBUG] User role:', rol);
+      if (!rol) throw new Error('No se pudo determinar tu rol');
+
+      // Solo staff puede ver métricas
+      if (!['coordinador', 'servidor', 'apoyo'].includes(rol)) {
+        toast('Acceso restringido: solo staff puede ver métricas', 'err');
+        setTimeout(() => window.location.href = 'dashboard.html', 2000);
+        return;
+      }
+
+      // Cargar datos iniciales
+      await cargarTodo(db);
+
+    } catch (error) {
+      console.error('Error init:', error);
+      toast('Error de permisos: ' + error.message, 'err');
+    }
+  });
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   CARGA DE DATOS PRINCIPAL
+   ═══════════════════════════════════════════════════════════════ */
+
+async function cargarTodo(db) {
+  metricsUnsubscribe?.();
+  metricsUnsubscribe = null;
+  const generation = ++metricsSubscriptionGeneration;
+  showLoading(true, 15);
+
+  let resolveFirstResult;
+  let rejectFirstResult;
+  let hasInitialResult = false;
+  let firstResultSettled = false;
+  let renderQueue = Promise.resolve();
+  const firstResult = new Promise((resolve, reject) => {
+    resolveFirstResult = resolve;
+    rejectFirstResult = reject;
+  });
+
+  let subscription;
+  try {
+    subscription = subscribeMetricsPipeline({
+      db,
+      firestoreApi: metricsFirestore,
+      year: currentYear,
+      onData: result => {
+        if (generation !== metricsSubscriptionGeneration) return;
+        const isInitial = !hasInitialResult;
+        hasInitialResult = true;
+
+        renderQueue = renderQueue.then(async () => {
+          if (generation !== metricsSubscriptionGeneration) return;
+          allMemberMetrics = result.memberMetrics;
+          filteredMetrics = [...allMemberMetrics];
+          aplicarFiltros();
+          renderKPIs(result.globalKPIs);
+          renderAlertas(result.globalKPIs.alertas || []);
+          await renderAllChartsAsync(result.chartData);
+
+          if (isInitial) {
+            showLoading(false);
+            toast('Métricas cargadas ✓', 'ok');
+            setTimeout(async () => {
+              try {
+                await cargarCalendario();
+              } catch (error) {
+                console.error('Error cargando calendario:', error);
+              }
+            }, 0);
+          }
+        }).then(() => {
+          if (isInitial && !firstResultSettled) {
+            firstResultSettled = true;
+            resolveFirstResult();
+          }
+        }).catch(error => {
+          console.error('Error procesando métricas:', error);
+          if (isInitial && !firstResultSettled) {
+            firstResultSettled = true;
+            rejectFirstResult(error);
+          } else {
+            toast('Error actualizando métricas: ' + error.message, 'err');
+          }
+        });
+      },
+      onError: error => {
+        if (generation !== metricsSubscriptionGeneration) return;
+        console.error('Error escuchando métricas:', error);
+        if (!hasInitialResult && !firstResultSettled) {
+          firstResultSettled = true;
+          rejectFirstResult(error);
+        } else {
+          toast('Error actualizando métricas: ' + error.message, 'err');
+        }
+      }
+    });
+  } catch (error) {
+    showLoading(false);
+    throw error;
+  }
+  metricsUnsubscribe = subscription;
+
+  try {
+    await firstResult;
+  } catch (error) {
+    if (generation === metricsSubscriptionGeneration) {
+      subscription();
+      if (metricsUnsubscribe === subscription) metricsUnsubscribe = null;
+      showLoading(false);
+    }
+    throw error;
+  }
+}
+
+async function recargarMetricas(db) {
+  return cargarTodo(db);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SELECTOR DE AÑO
+   ═══════════════════════════════════════════════════════════════ */
+
+function initYearSelector() {
+  const select = document.getElementById('yearSelect');
+  const currentYear = new Date().getFullYear();
+  for (let y = currentYear; y >= 2020; y--) {
+    const opt = document.createElement('option');
+    opt.value = y;
+    opt.textContent = y;
+    if (y === currentYear) opt.selected = true;
+    select.appendChild(opt);
+  }
+}
+
+async function cambiarAnio(db) {
+  const select = document.getElementById('yearSelect');
+  const previousYear = currentYear;
+  currentYear = parseInt(select.value);
+  document.getElementById('topbarPeriodo').textContent = `Año ${currentYear}`;
+  tablaPage = 1;
+  try {
+    await recargarMetricas(db);
+  } catch (error) {
+    currentYear = previousYear;
+    select.value = String(previousYear);
+    document.getElementById('topbarPeriodo').textContent = `Año ${previousYear}`;
+    console.error('Error recargando métricas:', error);
+    toast('Error cargando datos: ' + error.message, 'err');
+    try {
+      await cargarTodo(db);
+    } catch (restoreError) {
+      console.error('No se pudo restaurar la suscripción del período anterior:', restoreError);
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   KPIs & ALERTAS
+   ═══════════════════════════════════════════════════════════════ */
+
+function renderKPIs(kpis) {
+  const container = document.getElementById('kpiGrid');
+  const cards = [
+    { icon: '👥', label: 'Total Miembros', value: kpis.totalMiembros, color: 'azul' },
+    { icon: '📅', label: 'Asambleas', value: kpis.totalAsambleas, color: 'naranja' },
+    { icon: '📈', label: '% Asistencia Prom.', value: kpis.avgAsistencia + '%', color: 'ok' },
+    { icon: '⏰', label: '% Tardanzas', value: kpis.avgTardanzas + '%', color: 'warn' },
+    { icon: '✅', label: 'Total Presentes', value: kpis.totalPresentes, color: 'ok' },
+    { icon: '🎨', label: 'Grupos de comportamiento (ML)', value: Object.keys(kpis.mlClustersDist || {}).filter(cluster => cluster !== 'ml_sin_datos').length, color: 'rosa' }
+  ];
+
+  container.innerHTML = cards.map(c => `
+    <div class="kpi-card ${c.color}">
+      <div class="kpi-icon">${c.icon}</div>
+      <div class="kpi-value">${c.value}</div>
+      <div class="kpi-label">${c.label}</div>
+    </div>
+  `).join('');
+}
+
+function renderAlertas(alertas) {
+  const container = document.getElementById('alertasContainer');
+  if (!alertas.length) { container.style.display = 'none'; return; }
+
+  container.style.display = 'block';
+  container.innerHTML = alertas.map(a => `
+    <div class="alerta ${a.prioridad === 'alta' ? 'alerta-alta' : 'alerta-media'}">
+      <span class="alerta-icon">${a.prioridad === 'alta' ? '🔴' : '🟡'}</span>
+      <span class="alerta-msg">${a.mensaje}</span>
+      <button class="btn btn-sm btn-ghost" onclick="filtrarPorAlerta('${a.tipo}', ${JSON.stringify(a.miembros).replace(/"/g, '&quot;')})">Ver ${a.miembros.length}</button>
+    </div>
+  `).join('');
+}
+
+window.filtrarPorAlerta = (tipo, miembros) => {
+  // Filtrar tabla por miembros de la alerta
+  const ids = new Set(miembros);
+  filteredMetrics = allMemberMetrics.filter(m => ids.has(m.memberId));
+  tablaPage = 1;
+  renderTabla();
+  toast(`Filtrado: ${miembros.length} miembros con ${tipo}`, 'ok');
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   TABLA MAESTRA
+   ═══════════════════════════════════════════════════════════════ */
+
+function aplicarFiltros() {
+  const search = document.getElementById('tablaSearch').value.toLowerCase().trim();
+  const filtroRol = document.getElementById('filtroRol').value;
+  const filtroEstado = document.getElementById('filtroEstado').value;
+  const filtroCluster = document.getElementById('filtroCluster').value;
+  const filtroRiesgo = document.getElementById('filtroRiesgo').value;
+
+  filteredMetrics = allMemberMetrics.filter(m => {
+    const nombreMatch = !search || m.nombre.toLowerCase().includes(search) || (m.email || '').toLowerCase().includes(search);
+    const rolMatch = !filtroRol || m.rol === filtroRol;
+    const estadoMatch = !filtroEstado || m.estadoAnioActual === filtroEstado;
+    const clusterMatch = !filtroCluster || m.cluster === filtroCluster;
+    const riesgoMatch = !filtroRiesgo || m.riskLevel === filtroRiesgo;
+    return nombreMatch && rolMatch && estadoMatch && clusterMatch && riesgoMatch;
+  });
+
+  // Re-aplicar orden actual
+  ordenarArray(filteredMetrics, currentSort.key, currentSort.desc);
+  tablaPage = 1;
+  renderTabla();
+}
+
+function ordenarTabla(key) {
+  if (currentSort.key === key) {
+    currentSort.desc = !currentSort.desc;
+  } else {
+    currentSort.key = key;
+    currentSort.desc = true;
+  }
+  ordenarArray(filteredMetrics, key, currentSort.desc);
+  actualizarIndicadoresOrden();
+  renderTabla();
+}
+
+function ordenarArray(arr, key, desc) {
+  arr.sort((a, b) => {
+    let va = key === 'pines' ? (a[key]?.length || 0) : a[key];
+    let vb = key === 'pines' ? (b[key]?.length || 0) : b[key];
+    if (va == null) return vb == null ? 0 : 1;
+    if (vb == null) return -1;
+    if (typeof va === 'string') va = va.toLocaleLowerCase('es');
+    if (typeof vb === 'string') vb = vb.toLocaleLowerCase('es');
+    if (va === vb) return 0;
+    return (va < vb ? -1 : 1) * (desc ? -1 : 1);
+  });
+}
+
+function actualizarIndicadoresOrden() {
+  document.querySelectorAll('#tablaMaestra th[data-sort]').forEach(th => {
+    th.classList.remove('sort-asc', 'sort-desc');
+    if (th.dataset.sort === currentSort.key) {
+      th.classList.add(currentSort.desc ? 'sort-desc' : 'sort-asc');
+    }
+  });
+}
+
+function cambiarPagina(delta) {
+  const totalPages = Math.ceil(filteredMetrics.length / TABLA_PAGE_SIZE);
+  tablaPage = Math.max(1, Math.min(totalPages, tablaPage + delta));
+  renderTabla();
+}
+
+function renderTabla() {
+  console.log('[renderTabla] filteredMetrics.length:', filteredMetrics.length, 'allMemberMetrics.length:', allMemberMetrics.length);
+  const tbody = document.getElementById('tablaBody');
+  const start = (tablaPage - 1) * TABLA_PAGE_SIZE;
+  const pageData = filteredMetrics.slice(start, start + TABLA_PAGE_SIZE);
+
+  if (!pageData.length) {
+    tbody.innerHTML = `<tr><td colspan="21" class="empty-row">No hay datos para mostrar (filtered: ${filteredMetrics.length}, total: ${allMemberMetrics.length})</td></tr>`;
+    actualizarPaginacion(0, 0);
+    syncStickyTableHeaderContent();
+    return;
+  }
+
+  tbody.innerHTML = pageData.map(m => renderRow(m)).join('');
+  actualizarPaginacion(filteredMetrics.length, Math.ceil(filteredMetrics.length / TABLA_PAGE_SIZE));
+
+  // Event listeners botones acción
+  tbody.querySelectorAll('.btn-ver-detalle').forEach(btn => {
+    btn.addEventListener('click', () => verDetalleMiembro(btn.dataset.memberId));
+  });
+  tbody.querySelectorAll('.btn-contactar').forEach(btn => {
+    btn.addEventListener('click', () => contactarMiembro(btn.dataset.memberId));
+  });
+  tbody.querySelectorAll('.btn-reactivar').forEach(btn => {
+    btn.addEventListener('click', () => reactivarMiembro(btn.dataset.memberId));
+  });
+
+  syncStickyTableHeaderContent();
+  scheduleStickyTableHeaderPosition();
+}
+
+function initStickyTableHeader() {
+  const wrapper = document.getElementById('tablaWrapper');
+  const table = document.getElementById('tablaMaestra');
+  if (!wrapper || !table) return;
+
+  stickyHeader = document.createElement('div');
+  stickyHeader.className = 'table-sticky-header';
+  stickyHeader.setAttribute('aria-hidden', 'true');
+
+  const stickyTable = document.createElement('table');
+  stickyTable.className = table.className;
+  stickyHeader.appendChild(stickyTable);
+  document.body.appendChild(stickyHeader);
+
+  stickyHeader.addEventListener('click', (event) => {
+    const header = event.target.closest('th[data-sort]');
+    if (!header) return;
+    const originalHeader = [...table.querySelectorAll('thead th[data-sort]')]
+      .find(item => item.dataset.sort === header.dataset.sort);
+    originalHeader?.click();
+  });
+
+  window.addEventListener('scroll', scheduleStickyTableHeaderPosition, { passive: true });
+  window.addEventListener('resize', syncStickyTableHeaderContent, { passive: true });
+  wrapper.addEventListener('scroll', scheduleStickyTableHeaderPosition, { passive: true });
+
+  syncStickyTableHeaderContent();
+}
+
+function syncStickyTableHeaderContent() {
+  const wrapper = document.getElementById('tablaWrapper');
+  const table = document.getElementById('tablaMaestra');
+  const stickyTable = stickyHeader?.querySelector('table');
+  if (!wrapper || !table?.tHead || !stickyTable) return;
+
+  const clonedHead = table.tHead.cloneNode(true);
+  const originalHeaders = table.tHead.querySelectorAll('th');
+  clonedHead.querySelectorAll('th').forEach((header, index) => {
+    const width = originalHeaders[index].getBoundingClientRect().width;
+    if (width > 0) {
+      header.style.width = `${width}px`;
+      header.style.minWidth = `${width}px`;
+      header.style.maxWidth = `${width}px`;
+    }
+    header.style.boxSizing = 'border-box';
+  });
+
+  stickyTable.replaceChildren(clonedHead);
+  const tableWidth = table.getBoundingClientRect().width;
+  stickyTable.style.width = `${tableWidth}px`;
+  stickyTable.style.minWidth = `${tableWidth}px`;
+  scheduleStickyTableHeaderPosition();
+}
+
+function scheduleStickyTableHeaderPosition() {
+  if (stickyHeaderFrame !== null) return;
+  stickyHeaderFrame = requestAnimationFrame(() => {
+    stickyHeaderFrame = null;
+    updateStickyTableHeaderPosition();
+  });
+}
+
+function updateStickyTableHeaderPosition() {
+  const wrapper = document.getElementById('tablaWrapper');
+  const table = document.getElementById('tablaMaestra');
+  if (!wrapper || !table?.tHead || !stickyHeader) return;
+
+  const wrapperRect = wrapper.getBoundingClientRect();
+  const topbarBottom = document.getElementById('topbar')?.getBoundingClientRect().bottom || 0;
+  const yearSelectorBottom = document.getElementById('yearSelectorBar')?.getBoundingClientRect().bottom || topbarBottom;
+  const stickyTop = Math.max(topbarBottom, yearSelectorBottom);
+  const headerHeight = table.tHead.getBoundingClientRect().height;
+  const pagePinned = wrapperRect.top < stickyTop && wrapperRect.bottom > stickyTop + headerHeight;
+  const wrapperInViewport = wrapperRect.top < window.innerHeight && wrapperRect.bottom > 0;
+  const innerPinned = wrapper.scrollTop > 0
+    && wrapperRect.top >= stickyTop
+    && wrapperRect.bottom > wrapperRect.top + headerHeight
+    && wrapperInViewport;
+  const visible = pagePinned || innerPinned;
+
+  stickyHeader.style.top = `${pagePinned ? stickyTop : wrapperRect.top + wrapper.clientTop}px`;
+  stickyHeader.style.left = `${wrapperRect.left + wrapper.clientLeft}px`;
+  stickyHeader.style.width = `${wrapper.clientWidth}px`;
+  stickyHeader.style.height = `${headerHeight}px`;
+  stickyHeader.classList.toggle('is-visible', visible);
+
+  const stickyTable = stickyHeader.querySelector('table');
+  if (stickyTable) {
+    stickyTable.style.transform = `translateX(${-wrapper.scrollLeft}px)`;
+  }
+}
+
+function renderRow(m) {
+  const fotoUrl = m.fotoThumb || (m.fotoDriveId ? `https://drive.google.com/uc?export=view&id=${m.fotoDriveId}` : '');
+  const initial = m.nombre?.charAt(0).toUpperCase() || '?';
+  const avatar = fotoUrl
+    ? `<img src="${fotoUrl}" alt="${m.nombre}" class="tabla-avatar" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="tabla-avatar-fallback">${initial}</div>`
+    : `<div class="tabla-avatar-fallback">${initial}</div>`;
+
+  const estadoClass = `estado-${m.estadoAnioActual}`;
+  const perfilClass = `perfil-${m.perfilPuntualidad?.toLowerCase().replace('ó', 'o').replace('_', '-') || 'sin-datos'}`;
+  const riskClass = `risk-${m.riskLevel?.toLowerCase() || 'estable'}`;
+  const clusterColor = getClusterColor(m.cluster);
+
+  // Sparkline mini (últimos 6 meses)
+  const sparklineAsistencia = m.sparklineAsistencia || [];
+  const sparklineHtml = sparklineAsistencia.length
+    ? `<svg class="sparkline" viewBox="0 0 80 20" aria-label="Tendencia asistencia">${sparklineAsistencia.map((v,i) => v !== null ? `<circle cx="${i*13+5}" cy="${20-v/5}" r="1.5" fill="#F5C518"/>` : '').join('')}</svg>`
+    : '<span class="no-sparkline">—</span>';
+
+  return `
+    <tr data-member-id="${m.memberId}">
+      <td class="col-nombre">
+        ${avatar}
+        <div class="nombre-info">
+          <span class="nombre">${m.nombre}</span>
+          <span class="email">${m.email || '—'}</span>
+        </div>
+      </td>
+      <td><span class="rol-badge rol-${m.rol}">${m.rol}</span></td>
+      <td><span class="estado-badge ${estadoClass}">${m.estadoAnioActual}</span></td>
+      <td>${m.antiguedadTexto || '—'}</td>
+      <td class="pines-cell">${renderPines(m.pines)}</td>
+      <td>${m.totalEvaluables}</td>
+      <td class="num-ok">${m.presentes}</td>
+      <td class="num-err">${m.ausentes}</td>
+      <td class="${m.pctAsistencia >= 80 ? 'num-ok' : m.pctAsistencia >= 50 ? 'num-warn' : 'num-err'}">${m.pctAsistencia}%</td>
+      <td>${m.tardanzas}</td>
+      <td class="${m.pctTardanzas <= 20 ? 'num-ok' : m.pctTardanzas <= 50 ? 'num-warn' : 'num-err'}">${m.pctTardanzas}%</td>
+      <td>${m.minTardanzaPromedio} min</td>
+      <td><span class="perfil-badge ${perfilClass}">${m.perfilPuntualidad || '—'}</span></td>
+      <td class="racha-cell">${m.rachaPresentes > 0 ? '🟢 ' + m.rachaPresentes : m.rachaAusentes > 0 ? '🔴 ' + m.rachaAusentes : '—'}</td>
+      <td>${m.kahootPuntosAnuales || 0} pts</td>
+      <td>${m.kahootPctAciertos || 0}%</td>
+      <td>${m.rankingGlobalPos || '—'}</td>
+      <td><span class="risk-badge ${riskClass}">${m.riskLevel}</span></td>
+      <td>
+        <div class="cluster-cell">
+          <span class="cluster-badge" style="background:${clusterColor}22; color:${clusterColor}; border-color:${clusterColor}">${getClusterLabel(m.cluster).split(' ').slice(1).join(' ')}</span>
+          <small class="ml-cluster-label">${m.mlClusterLabel || 'Sin datos evaluables'}</small>
+        </div>
+      </td>
+      <td>${m.ultimaAsistencia ? formatDateShort(m.ultimaAsistencia) : '—'}</td>
+      <td class="acciones-cell">
+        <button class="btn-action btn-ver-detalle" data-member-id="${m.memberId}" title="Ver detalle">👁️</button>
+        ${m.email ? `<button class="btn-action btn-contactar" data-member-id="${m.memberId}" title="Contactar">✉️</button>` : ''}
+        ${m.estadoAnioActual === 'inactivo' ? `<button class="btn-action btn-reactivar" data-member-id="${m.memberId}" title="Reactivar">🔄</button>` : ''}
+      </td>
+    </tr>
+  `;
+}
+
+function renderPines(pines) {
+  if (!pines?.length) return '<span class="no-pines">—</span>';
+  const icons = { salt: '🧂', light: '💡', fire: '🔥', pillar: '🏛️', shepherd: '🐑', fisher: '🎣', anchor: '⚓' };
+  return pines.map(p => `<span class="pin-badge" title="${p}">${icons[p] || '✦'}</span>`).join(' ');
+}
+
+function actualizarPaginacion(total, pages) {
+  document.getElementById('paginationInfo').textContent = `Mostrando ${Math.min((tablaPage-1)*TABLA_PAGE_SIZE+1, total)}-${Math.min(tablaPage*TABLA_PAGE_SIZE, total)} de ${total} · Página ${tablaPage}/${pages}`;
+  document.getElementById('prevPage').disabled = tablaPage <= 1;
+  document.getElementById('nextPage').disabled = tablaPage >= pages;
+}
+
+window.verDetalleMiembro = (memberId) => {
+  const m = allMemberMetrics.find(x => x.memberId === memberId);
+  if (!m) return;
+  // Abrir modal o navegar a dashboard
+  window.open(`dashboard.html#member-${memberId}`, '_blank');
+};
+
+window.contactarMiembro = (memberId) => {
+  const m = allMemberMetrics.find(x => x.memberId === memberId);
+  if (m?.email) window.open(`mailto:${m.email}?subject=Contacto%20Luz%20de%20Cristo`, '_blank');
+};
+
+window.reactivarMiembro = async (memberId) => {
+  if (!confirm('¿Marcar como activo/perseverante?')) return;
+  try {
+    await updateDoc(doc(window.db, 'members', memberId), {
+      estadoAnioActual: 'perseverante',
+      fechaActualizacion: fsTS()
+    });
+    toast('Miembro reactivado ✓', 'ok');
+  } catch (e) {
+    toast('Error: ' + e.message, 'err');
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   GRÁFICOS
+   ═══════════════════════════════════════════════════════════════ */
+
+/**
+ * Renderiza gráficos en lotes asíncronos para no bloquear la UI
+ * Prioriza: KPIs + Tabla + Scatter + Histograma primero
+ */
+async function renderAllChartsAsync(chartData) {
+  destroyChartsInContainer(document.getElementById('chartsGrid'));
+  document.querySelectorAll('.chart-state').forEach(state => state.remove());
+  document.querySelectorAll('#chartsGrid canvas').forEach(canvas => { canvas.hidden = false; });
+  document.getElementById('legendHeatmap').innerHTML = '';
+  charts = {};
+
+  const scatterData = prepareScatterChartData(allMemberMetrics);
+  charts.scatter = renderChart(
+    'chartScatter',
+    { ...scatterData, type: 'scatter' },
+    scatterData.datasets.some(dataset => dataset.data.length > 0)
+  );
+  renderLegend('legendScatter', allMemberMetrics);
+
+  const tardinessDistribution = prepareTardinessDistributionChart(chartData.histogramTardanzas);
+  charts.tardinessDistribution = renderChart(
+    'chartTardinessDistribution',
+    { ...tardinessDistribution, type: 'bar' },
+    tardinessDistribution.total > 0
+  );
+
+  const saturdayAttendance = chartData.saturdayAttendance;
+  const saturdayAttendanceConfig = prepareSaturdayAttendanceChart(saturdayAttendance);
+  charts.saturdayAttendance = renderChart(
+    'chartSaturdayAttendance',
+    { ...saturdayAttendanceConfig, type: 'line' },
+    saturdayAttendance.counts.length > 0
+  );
+
+  await yieldToBrowser();
+
+  const monthlyConfig = prepareMonthlyTardanzasChart(chartData.monthlyTardanzas);
+  charts.monthlyTardanzas = renderChart(
+    'chartMonthlyTardanzas',
+    { ...monthlyConfig, type: 'bar' },
+    monthlyConfig.labels.length > 0 && monthlyConfig.datasets.some(dataset => dataset.data.some(Number.isFinite))
+  );
+
+  const estadoData = chartData.pieEstados.datasets[0].data;
+  const pieEstadosConfig = preparePieChartData(
+    chartData.pieEstados.labels,
+    estadoData,
+    chartData.pieEstados.datasets[0].backgroundColor.map(color => color.replace('CC', 'FF'))
+  );
+  charts.pieEstados = renderChart(
+    'chartPieEstados',
+    { ...pieEstadosConfig, type: 'doughnut' },
+    estadoData.some(value => value > 0)
+  );
+
+  const clusterData = chartData.pieClusters.datasets[0].data;
+  const pieClustersConfig = preparePieChartData(
+    chartData.pieClusters.labels,
+    clusterData,
+    chartData.pieClusters.datasets[0].backgroundColor.map(color => color.replace('CC', 'FF'))
+  );
+  charts.pieClusters = renderChart(
+    'chartPieClusters',
+    { ...pieClustersConfig, type: 'doughnut' },
+    clusterData.some(value => value > 0)
+  );
+
+  await yieldToBrowser();
+
+  charts.lineAsistencia = renderChart(
+    'chartLineAsistencia',
+    {
+      ...chartData.lineAsistenciaMensual,
+      type: 'line',
+      options: {
+        scales: {
+          y: {
+            min: 0,
+            max: 100,
+            title: { display: true, text: '% de asistencia', color: CHART_COLORS.cream },
+            ticks: { callback: value => `${value}%` }
+          }
+        }
+      }
+    },
+    chartData.lineAsistenciaMensual.datasets.some(dataset => dataset.data.some(value => value !== null))
+  );
+
+  const topTardones = chartData.barTopTardones.datasets[0];
+  const barConfig = prepareHorizontalBarChart(
+    chartData.barTopTardones.labels,
+    topTardones.data,
+    topTardones.backgroundColor,
+    topTardones.details
+  );
+  charts.barTopTardones = renderChart(
+    'chartBarTopTardones',
+    { ...barConfig, type: 'bar' },
+    chartData.barTopTardones.labels.length > 0
+  );
+
+  await yieldToBrowser();
+
+  try {
+    const heatmap = chartData.heatmapClusterMes;
+    const hasHeatmapData = heatmap.data.some(row => row.some(Number.isFinite));
+    if (hasHeatmapData) {
+      renderHeatmap(heatmap);
+      renderLegend('legendHeatmap', allMemberMetrics.filter(member => member.mlCluster !== 'ml_sin_datos'));
+    } else {
+      showChartState('chartHeatmap', 'No hay datos evaluables para comparar grupos ML por mes en este período.');
+      document.getElementById('legendHeatmap').innerHTML = '';
+    }
+  } catch (error) {
+    console.error('Error al dibujar el mapa de calor:', error);
+    showChartState('chartHeatmap', 'No se pudo mostrar esta gráfica. Recarga la página e inténtalo de nuevo.', true);
+  }
+}
+
+function yieldToBrowser() {
+  return new Promise(resolve => requestAnimationFrame(resolve));
+}
+
+function renderChart(canvasId, config, hasData) {
+  if (!hasData) {
+    showChartState(canvasId, 'No hay registros suficientes para este período.');
+    return null;
+  }
+
+  try {
+    return createChart(document.getElementById(canvasId), config);
+  } catch (error) {
+    console.error(`Error al dibujar ${canvasId}:`, error);
+    showChartState(canvasId, 'No se pudo mostrar esta gráfica. Recarga la página e inténtalo de nuevo.', true);
+    return null;
+  }
+}
+
+function showChartState(canvasId, message, isError = false) {
+  const canvas = document.getElementById(canvasId);
+  canvas.hidden = true;
+  const state = document.createElement('p');
+  state.className = `chart-state${isError ? ' error' : ''}`;
+  state.setAttribute('role', isError ? 'alert' : 'status');
+  state.textContent = message;
+  canvas.parentElement.appendChild(state);
+}
+
+function renderLegend(containerId, metrics) {
+  const container = document.getElementById(containerId);
+  const groups = new Map();
+  metrics.forEach(metric => {
+    const key = metric.mlCluster || metric.cluster;
+    if (!key) return;
+    const group = groups.get(key) || {
+      label: metric.mlClusterLabel || getClusterLabel(key),
+      color: metric.mlClusterColor || getClusterColor(key),
+      count: 0
+    };
+    group.count++;
+    groups.set(key, group);
+  });
+
+  container.innerHTML = [...groups.entries()]
+    .sort(([a], [b]) => String(a).localeCompare(String(b), undefined, { numeric: true }))
+    .map(([, group]) => (
+      `<span class="legend-item" style="border-left-color:${group.color}">${group.label} <span class="legend-count">${group.count}</span></span>`
+    ))
+    .join('');
+}
+
+function renderHeatmap(data) {
+  const canvas = document.getElementById('chartHeatmap');
+  const ctx = canvas.getContext('2d');
+
+  // Handle both formats: {matrix, ...} or {data: matrix, ...}
+  const matrix = data.matrix || data.data || [];
+  const xLabels = data.xLabels || [];
+  const yLabels = data.yLabels || [];
+  const colors = data.colors || [];
+  const maxValue = data.maxValue || Math.max(...matrix.flat().filter(Number.isFinite), 1);
+
+  if (!matrix.length || !xLabels.length || !yLabels.length) {
+    console.warn('[renderHeatmap] Invalid data, skipping:', data);
+    return;
+  }
+
+  const container = canvas.parentElement;
+  const containerWidth = container.clientWidth;
+  const containerHeight = container.clientHeight || 350;
+  const leftPadding = 88;
+  const rightPadding = 16;
+  const topPadding = 38;
+  const bottomPadding = 16;
+  const minCellW = 32;
+  const maxCellW = 50;
+  const minCellH = 42;
+  const maxCellH = 48;
+  const availableW = Math.max(minCellW * xLabels.length, containerWidth - leftPadding - rightPadding);
+  const availableH = Math.max(minCellH * yLabels.length, containerHeight - topPadding - bottomPadding);
+  const cellW = Math.min(maxCellW, availableW / xLabels.length);
+  const cellH = Math.min(maxCellH, availableH / yLabels.length);
+  const canvasWidth = leftPadding + xLabels.length * cellW + rightPadding;
+  const canvasHeight = topPadding + yLabels.length * cellH + bottomPadding;
+
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.ceil(canvasWidth * dpr);
+  canvas.height = Math.ceil(canvasHeight * dpr);
+  canvas.style.setProperty('--heatmap-canvas-width', `${canvasWidth}px`);
+  canvas.style.height = `${canvasHeight}px`;
+  ctx.scale(dpr, dpr);
+
+  ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+  ctx.font = '12px Outfit';
+  ctx.fillStyle = CHART_COLORS.muted;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  xLabels.forEach((label, i) => {
+    ctx.fillText(label, leftPadding + i * cellW + cellW / 2, topPadding / 2);
+  });
+
+  ctx.font = '13px Outfit';
+  ctx.textAlign = 'right';
+  yLabels.forEach((label, i) => {
+    ctx.fillText(label, leftPadding - 12, topPadding + i * cellH + cellH / 2);
+  });
+
+  ctx.textAlign = 'center';
+  matrix.forEach((row, y) => {
+    row.forEach((val, x) => {
+      const hasValue = Number.isFinite(val);
+      const intensity = hasValue && maxValue > 0 ? val / maxValue : 0;
+      const color = colors[y] || CHART_COLORS.muted;
+      const alpha = 0.15 + intensity * 0.75;
+      const cellX = leftPadding + x * cellW;
+      const cellY = topPadding + y * cellH;
+
+      ctx.fillStyle = hasValue ? hexToRgba(color, alpha) : 'rgba(255,255,255,0.025)';
+      ctx.fillRect(cellX, cellY, cellW - 2, cellH - 2);
+      ctx.font = 'bold 11px Outfit';
+      ctx.fillStyle = hasValue ? CHART_COLORS.cream : CHART_COLORS.muted;
+      ctx.fillText(hasValue ? `${Math.round(val)}%` : '—', cellX + cellW / 2, cellY + cellH / 2);
+    });
+  });
+}
+
+function hexToRgba(hex, alpha) {
+  const h = hex.replace('#', '');
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CALENDARIO PLANIFICACIÓN
+   ═══════════════════════════════════════════════════════════════ */
+
+async function cargarCalendario() {
+  const { grid, mergedData } = await loadCalendarMonth(currentMonthKey);
+  renderCalendarioGrid(grid, mergedData);
+  setupCalendarioListeners();
+}
+
+function renderCalendarioGrid(grid, mergedData) {
+  document.getElementById('calMonthTitle').textContent = grid.monthLabel;
+
+  // Weekdays
+  const weekdaysHtml = DIAS_SEMANA.map(d => `<div class="cal-weekday">${d}</div>`).join('');
+  document.getElementById('calWeekdays').innerHTML = weekdaysHtml;
+
+  // Weeks
+  const weeksHtml = grid.weeks.map((week, wIdx) => `
+    <div class="cal-week" data-week="${wIdx}">
+      ${week.days.map(day => renderDayCell(day, mergedData)).join('')}
+    </div>
+  `).join('');
+  document.getElementById('calWeeks').innerHTML = weeksHtml;
+
+  // Click handlers
+  document.querySelectorAll('.cal-day:not(.empty)').forEach(el => {
+    el.addEventListener('click', () => abrirCalModal(el.dataset.fecha, mergedData));
+  });
+}
+
+function setupCalendarioListeners() {
+  if (calUnsub) calUnsub();
+  calUnsub = setupCalendarListeners(currentMonthKey, ({ mergedData }) => {
+    // Re-render solo dots
+    document.querySelectorAll('.cal-day[data-fecha]').forEach(el => {
+      const fecha = el.dataset.fecha;
+      const info = mergedData.days.get(fecha);
+      const dot = el.querySelector('.cal-dot');
+      if (info) {
+        if (!dot) {
+          const newDot = document.createElement('span');
+          newDot.className = 'cal-dot';
+          newDot.style.background = info.color;
+          newDot.title = info.label;
+          newDot.textContent = info.tipo === 'confirmada' ? '✅' : info.tipo === 'sugerida' ? '💡' : '📌';
+          el.appendChild(newDot);
+        } else {
+          dot.style.background = info.color;
+          dot.title = info.label;
+        }
+      } else if (dot) {
+        dot.remove();
+      }
+    });
+  });
+}
+
+function cambiarMesCalendario(delta) {
+  currentMonthKey = addMonths(currentMonthKey, delta);
+  cargarCalendario();
+}
+
+function abrirCalModal(fecha, mergedData) {
+  const modal = document.getElementById('calModal');
+  const { title, content, actions } = renderDayModal(fecha, mergedData);
+
+  document.getElementById('calModalTitle').textContent = title;
+  document.getElementById('calModalFecha').textContent = formatFechaLima(fecha);
+  document.getElementById('calModalBody').innerHTML = content;
+
+  const actionsContainer = document.getElementById('calModalActions');
+  actionsContainer.innerHTML = actions.map(a =>
+    a.disabled
+      ? `<button class="btn btn-secondary" disabled>${a.label}</button>`
+      : `<button class="btn ${a.primary ? 'btn-primary' : 'btn-secondary'}" onclick="ejecutarAccionCalendario('${a.action}', '${fecha}')">${a.label}</button>`
+  ).join('');
+
+  modal.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function cerrarCalModal() {
+  document.getElementById('calModal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+window.ejecutarAccionCalendario = async (action, fecha) => {
+  switch (action) {
+    case 'add-suggestion':
+      cerrarCalModal();
+      abrirSugerenciaModal(fecha);
+      break;
+    case 'edit-suggestion':
+      cerrarCalModal();
+      const sug = await getSuggestion(fecha);
+      if (sug) abrirSugerenciaModal(fecha, sug);
+      break;
+    case 'archive-suggestion':
+      if (confirm('¿Archivar esta sugerencia?')) {
+        await deleteSuggestion(fecha);
+        toast('Sugerencia archivada', 'ok');
+        await cargarCalendario();
+      }
+      cerrarCalModal();
+      break;
+    case 'confirm-in-planificacion':
+      await markSuggestionsUsedOnSave(fecha);
+      toast('Marcada como confirmada ✓', 'ok');
+      await cargarCalendario();
+      cerrarCalModal();
+      break;
+    case 'open-planificacion':
+      window.open(`planificacion.html?fecha=${fecha}`, '_blank');
+      cerrarCalModal();
+      break;
+  }
+};
+
+function abrirSugerenciaModal(fecha, existing = null) {
+  const modal = document.getElementById('sugerenciaModal');
+  document.getElementById('sugFecha').value = fecha;
+  document.getElementById('sugId').value = existing?.id || '';
+  document.getElementById('sugTemas').value = existing?.temas?.join('\n') || '';
+  document.getElementById('sugNotas').value = existing?.notas || '';
+  document.getElementById('sugModalTitle').textContent = existing ? '✏️ Editar sugerencia' : '💡 Nueva sugerencia';
+  modal.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function cerrarSugerenciaModal() {
+  document.getElementById('sugerenciaModal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+async function guardarSugerencia(e) {
+  e.preventDefault();
+  const fecha = document.getElementById('sugFecha').value;
+  const id = document.getElementById('sugId').value;
+  const temas = document.getElementById('sugTemas').value.split('\n').map(t => t.trim()).filter(Boolean);
+  const notas = document.getElementById('sugNotas').value.trim();
+
+  if (!temas.length) { toast('Agrega al menos un tema', 'err'); return; }
+
+  try {
+    await saveSuggestion(fecha, { temas, notas, estado: id ? 'sugerida' : 'sugerida' });
+    toast(id ? 'Sugerencia actualizada ✓' : 'Sugerencia guardada ✓', 'ok');
+    cerrarSugerenciaModal();
+    await cargarCalendario();
+  } catch (error) {
+    toast('Error: ' + error.message, 'err');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   EXPORTACIÓN
+   ═══════════════════════════════════════════════════════════════ */
+
+function exportarCSV() {
+  const headers = [
+    'Miembro', 'Rol', 'Estado', 'Antigüedad (meses)', 'Pines',
+    'Asambleas Evaluables', 'Presentes', 'Ausentes', '% Asistencia',
+    'Tardanzas', '% Tardanzas', 'Min Promedio', 'Perfil Puntualidad',
+    'Racha Presentes', 'Racha Ausentes', 'Puntos KAHOOT', '% Aciertos KAHOOT',
+    'Posición Ranking', 'Riesgo', 'Perfil por reglas', 'Cluster ML', 'Última Asistencia'
+  ];
+
+  const rows = filteredMetrics.map(m => [
+    m.nombre, m.rol, m.estadoAnioActual, m.antiguedadMeses, m.pines?.join(';') || '',
+    m.totalEvaluables, m.presentes, m.ausentes, m.pctAsistencia,
+    m.tardanzas, m.pctTardanzas, m.minTardanzaPromedio, m.perfilPuntualidad,
+    m.rachaPresentes, m.rachaAusentes, m.kahootPuntosAnuales, m.kahootPctAciertos,
+    m.rankingGlobalPos || '', m.riskLevel, getClusterLabel(m.cluster).split(' ').slice(1).join(' '),
+    m.mlClusterLabel || 'Sin datos evaluables',
+    m.ultimaAsistencia || ''
+  ]);
+
+  const csv = [headers.join(','), ...rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `metricas-luzdecristo-${currentYear}-${getLimaDateStr()}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('CSV descargado ✓', 'ok');
+}
+
+function exportarPDF() {
+  toast('Generando PDF... (usar Ctrl+P → Guardar como PDF)', 'info');
+  window.print();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TABS & HELPERS
+   ═══════════════════════════════════════════════════════════════ */
+
+function switchMainTab(tab) {
+  document.querySelectorAll('#mainTabs .tab-button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.querySelector(`#mainTabs [data-tab="${tab}"]`).classList.add('active');
+  document.getElementById(`tab-${tab}`).classList.add('active');
+
+  if (tab === 'calendario' && !document.getElementById('calWeeks').children.length) {
+    cargarCalendario();
+  }
+}
+
+function formatDateShort(dateStr) {
+  if (!dateStr) return '—';
+  const date = new Date(dateStr + 'T00:00:00');
+  return date.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: '2-digit' });
+}
+
+function debounce(fn, ms) {
+  let timeout;
+  return (...args) => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => fn(...args), ms);
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   EXPORTS PARA CONSOLA/DEBUG + HANDLERS INLINE (onclick)
+   ════════════════════════════════════════════════════════════════ */
+
+window.MetricasDebug = {
+  getAllMetrics: () => allMemberMetrics,
+  getFiltered: () => filteredMetrics,
+  getCharts: () => charts,
+  recargar: () => recargarMetricas(window.db),
+  cambiarAnio: (y) => { currentYear = y; document.getElementById('yearSelect').value = y; cambiarAnio(window.db); }
+};
+
+// Exponer funciones para handlers inline (onclick en HTML)
+window.cerrarSesion = cerrarSesion;
+window.exportarCSV = exportarCSV;
+window.exportarPDF = exportarPDF;
+window.cerrarSugerenciaModal = cerrarSugerenciaModal;
+window.filtrarPorAlerta = filtrarPorAlerta;
+window.ejecutarAccionCalendario = ejecutarAccionCalendario;
+window.verDetalleMiembro = verDetalleMiembro;
+window.contactarMiembro = contactarMiembro;
+window.reactivarMiembro = reactivarMiembro;
+
+console.log('%c📊 Métricas Dashboard cargado', 'color: #F5C518; font-size: 14px; font-weight: bold');
+console.log('Debug: window.MetricasDebug');
+</script>
+</body>
+</html>

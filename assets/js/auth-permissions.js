@@ -1,30 +1,60 @@
-// Módulo compartido de permisos por rol — usa uid_map + memberId permanente
-// Usa Firebase COMPAT SDK global (window.firebase)
-// Roles: coordinador | servidor | apoyo | miembro
+/**
+ * auth-permissions.js — Módulo de permisos por rol (Firebase Modular SDK)
+ * No depende de window.firebase (compat SDK)
+ * Roles: coordinador | servidor | apoyo | miembro
+ */
+
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const STAFF_ROLES = ['coordinador', 'servidor', 'apoyo'];
 
-// Páginas que requieren ser STAFF (coordinador/servidor/apoyo)
 const STAFF_PAGES = [
     'tomar-asistencia.html',
     'gestion-grupo.html',
     'tablas.html',
     'historial.html',
-    'planificacion.html'
+    'planificacion.html',
+    'metricas.html'
 ];
 
-// Solo admin.html requiere COORDINADOR
 const COORDINATOR_ONLY_PAGES = ['admin.html'];
 
-function getFirebase() {
-    if (!window.firebase || !window.firebase.apps.length) {
-        throw new Error('Firebase compat SDK no inicializado');
+const firebaseConfig = {
+    apiKey: "AIzaSyDLl5CLvdaSzZ_K6VXrlJzm4VvN9HQouJo",
+    authDomain: "luxto-nsp.firebaseapp.com",
+    projectId: "luxto-nsp",
+    storageBucket: "luxto-nsp.firebasestorage.app",
+    messagingSenderId: "3542836325",
+    appId: "1:3542836325:web:cf65cd50edcc431500d28c",
+    databaseURL: "https://luxto-nsp-default-rtdb.firebaseio.com"
+};
+
+let app;
+let auth;
+let db;
+
+function getFirebaseApp() {
+    if (!app) {
+        app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
     }
-    return window.firebase;
+    return app;
 }
 
-function getDb() { return getFirebase().firestore(); }
-function getAuth() { return getFirebase().auth(); }
+function getFirebaseAuth() {
+    if (!auth) {
+        auth = getAuth(getFirebaseApp());
+    }
+    return auth;
+}
+
+function getFirestoreDb() {
+    if (!db) {
+        db = getFirestore(getFirebaseApp());
+    }
+    return db;
+}
 
 function isStaffPage() {
     const currentPage = window.location.pathname.split('/').pop();
@@ -39,9 +69,9 @@ function isCoordinatorOnlyPage() {
 async function getMemberIdFromAuth(uid) {
     if (!uid) return null;
     try {
-        const db = getDb();
-        const snap = await db.collection('uid_map').doc(uid).get();
-        return snap.exists ? snap.data().memberId : null;
+        const firestore = getFirestoreDb();
+        const snap = await getDoc(doc(firestore, 'uid_map', uid));
+        return snap.exists() ? snap.data().memberId : null;
     } catch (error) {
         console.error('Error resolviendo el perfil del usuario:', error);
         return null;
@@ -52,9 +82,9 @@ async function getUserRole(uid) {
     const memberId = await getMemberIdFromAuth(uid);
     if (!memberId) return null;
     try {
-        const db = getDb();
-        const snap = await db.collection('members').doc(memberId).get();
-        return snap.exists ? (snap.data().rol || snap.data().role || '').toLowerCase() : null;
+        const firestore = getFirestoreDb();
+        const snap = await getDoc(doc(firestore, 'members', memberId));
+        return snap.exists() ? (snap.data().rol || snap.data().role || '').toLowerCase() : null;
     } catch (error) {
         console.error('Error consultando el rol del usuario:', error);
         return null;
@@ -67,16 +97,13 @@ async function checkPermission(uid) {
 
     const currentPage = window.location.pathname.split('/').pop();
 
-    // Coordinador: acceso a TODO
     if (role === 'coordinador') return true;
 
-    // Servidor/Apoyo: acceso a STAFF_PAGES, NO a admin.html
     if (['servidor', 'apoyo'].includes(role)) {
         if (COORDINATOR_ONLY_PAGES.includes(currentPage)) return false;
         return STAFF_PAGES.includes(currentPage) || !isStaffPage() && !isCoordinatorOnlyPage();
     }
 
-    // Miembro: solo páginas públicas (no staff, no coordinator-only)
     return !isStaffPage() && !isCoordinatorOnlyPage();
 }
 
@@ -93,9 +120,9 @@ function showAccessDenied(message = 'No tienes permisos para acceder a esta secc
 
 async function initStaffPermissionCheck() {
     return new Promise((resolve, reject) => {
-        const auth = getFirebase().auth();
+        const auth = getFirebaseAuth();
         let unsubscribe = () => {};
-        unsubscribe = auth.onAuthStateChanged(async (user) => {
+        unsubscribe = onAuthStateChanged(auth, async (user) => {
             unsubscribe();
             if (!user) {
                 window.location.href = 'login.html';
@@ -125,8 +152,10 @@ async function initStaffPermissionCheck() {
     });
 }
 
-window.AuthPermissions = {
-    initStaffPermissionCheck,
-    getUserRole,
-    checkPermission
-};
+export { initStaffPermissionCheck, getUserRole, checkPermission };
+export const AuthPermissions = { initStaffPermissionCheck, getUserRole, checkPermission };
+
+// Exponer globalmente para scripts no-module (ej. planificacion.html inline script)
+if (typeof window !== 'undefined') {
+  window.AuthPermissions = AuthPermissions;
+}

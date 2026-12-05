@@ -162,6 +162,7 @@
                     <option value="tablas">Tablas Dinámicas</option>
                     <option value="kahoot">Ranking Kahoot</option>
                     <option value="sugerencias">Sugerencias y Feedback</option>
+                    <option value="metricas">Métricas Anuales</option>
                 </select>
             </div>
             <div>
@@ -360,6 +361,9 @@
                     break;
                 case 'sugerencias':
                     await loadHistoricalSuggestionsFeedback(year);
+                    break;
+                case 'metricas':
+                    await loadHistoricalMetrics(year);
                     break;
             }
         } catch (error) {
@@ -646,6 +650,165 @@
             console.error("Error loading historical suggestions/feedback:", error);
             throw error;
         }
+    }
+
+    // Load historical metrics dashboard snapshot
+    async function loadHistoricalMetrics(year) {
+        try {
+            const snap = await db.collection('historico').doc(year.toString()).collection('metricas_dashboard').doc('snapshot').get();
+
+            if (!snap.exists) {
+                historyContentDiv.innerHTML = `<div class="empty-state">No hay snapshot de métricas para el año ${year}.</div>`;
+                return;
+            }
+
+            const data = snap.data();
+            const { kpisGlobales, tablaMaestra, clusters, chartData, metadata } = data;
+
+            // Render KPIs
+            let html = `
+                <div class="summary-stats">
+                    <div class="stat-card"><h3>Miembros</h3><div class="stat-number">${kpisGlobales.totalMiembros}</div></div>
+                    <div class="stat-card"><h3>Asambleas</h3><div class="stat-number">${kpisGlobales.totalAsambleas}</div></div>
+                    <div class="stat-card"><h3>% Asistencia Prom.</h3><div class="stat-number">${kpisGlobales.avgAsistencia}%</div></div>
+                    <div class="stat-card"><h3>% Tardanzas</h3><div class="stat-number">${kpisGlobales.avgTardanzas}%</div></div>
+                    <div class="stat-card"><h3>Clusters</h3><div class="stat-number">${Object.keys(kpisGlobales.clustersDist || {}).length}</div></div>
+                    <div class="stat-card"><h3>Alertas</h3><div class="stat-number">${(kpisGlobales.alertas || []).length}</div></div>
+                </div>
+            `;
+
+            // Alertas
+            if (kpisGlobales.alertas && kpisGlobales.alertas.length > 0) {
+                html += `<div class="historical-section"><h3>⚠️ Alertas (${kpisGlobales.alertas.length})</h3>`;
+                kpisGlobales.alertas.forEach(a => {
+                    const icon = a.prioridad === 'alta' ? '🔴' : '🟡';
+                    html += `<div style="background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:12px; font-size:14px; color:var(--cream);">
+                        ${icon} <strong>${a.mensaje}</strong> — ${a.miembros.length} miembros
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+
+            // Clusters distribution
+            if (clusters) {
+                html += `<div class="historical-section"><h3>🎨 Distribución de Clusters</h3>`;
+                for (const [key, c] of Object.entries(clusters)) {
+                    html += `<div style="background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:12px; font-size:14px; color:var(--cream);">
+                        <strong style="color:${c.color}">${c.label}</strong>: ${c.count} miembros (avg asistencia: ${c.avgAsistencia}%, avg tardanzas: ${c.avgTardanzas}%)
+                    </div>`;
+                }
+                html += `</div>`;
+            }
+
+            // Tabla Maestra (top 50)
+            if (tablaMaestra && tablaMaestra.length > 0) {
+                html += `
+                    <div class="historical-section">
+                        <h3>👥 Tabla Maestra (Top ${Math.min(50, tablaMaestra.length)} de ${tablaMaestra.length})</h3>
+                        <div class="members-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Miembro</th>
+                                        <th>Rol</th>
+                                        <th>Estado</th>
+                                        <th>Antigüedad</th>
+                                        <th>Eval</th>
+                                        <th>Pres</th>
+                                        <th>Aus</th>
+                                        <th>% Asis</th>
+                                        <th>Tard</th>
+                                        <th>% Tard</th>
+                                        <th>Min Prom</th>
+                                        <th>Perfil</th>
+                                        <th>Racha</th>
+                                        <th>KAHOOT</th>
+                                        <th>% Ac</th>
+                                        <th>Rank</th>
+                                        <th>Riesgo</th>
+                                        <th>Cluster</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                `;
+
+                tablaMaestra.slice(0, 50).forEach(m => {
+                    const estadoClass = `estado-${m.estado}`;
+                    const riskClass = `risk-${(m.riskLevel || 'estable').toLowerCase()}`;
+                    const clusterColor = getClusterColorHistorical(m.cluster);
+                    html += `
+                        <tr>
+                            <td><strong>${m.nombre}</strong><br><small>${m.email || ''}</small></td>
+                            <td>${m.rol}</td>
+                            <td><span class="estado-badge ${estadoClass}">${m.estado}</span></td>
+                            <td>${m.antiguedadTexto || m.antiguedadMeses + 'm'}</td>
+                            <td>${m.totalEvaluables}</td>
+                            <td class="num-ok">${m.presentes}</td>
+                            <td class="num-err">${m.ausentes}</td>
+                            <td class="${m.pctAsistencia >= 80 ? 'num-ok' : m.pctAsistencia >= 50 ? 'num-warn' : 'num-err'}">${m.pctAsistencia}%</td>
+                            <td>${m.tardanzas}</td>
+                            <td class="${m.pctTardanzas <= 20 ? 'num-ok' : m.pctTardanzas <= 50 ? 'num-warn' : 'num-err'}">${m.pctTardanzas}%</td>
+                            <td>${m.minTardanzaPromedio} min</td>
+                            <td><span class="perfil-badge perfil-${(m.perfilPuntualidad || 'sin_datos').toLowerCase()}">${m.perfilPuntualidad}</span></td>
+                            <td>${m.rachaPresentes > 0 ? '🟢 ' + m.rachaPresentes : m.rachaAusentes > 0 ? '🔴 ' + m.rachaAusentes : '—'}</td>
+                            <td>${m.kahootPuntosAnuales || 0} pts</td>
+                            <td>${m.kahootPctAciertos || 0}%</td>
+                            <td>${m.rankingGlobalPos || '—'}</td>
+                            <td><span class="risk-badge ${riskClass}">${m.riskLevel}</span></td>
+                            <td><span class="cluster-badge" style="background:${clusterColor}22; color:${clusterColor}; border-color:${clusterColor}">${getClusterLabelHistorical(m.cluster)}</span></td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Metadata
+            if (metadata) {
+                html += `<div class="historical-section" style="margin-top:24px; padding:16px; background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:12px; font-size:12px; color:var(--muted);">
+                    <strong>Metadatos del snapshot:</strong><br>
+                    Generado: ${new Date(metadata.generadoEn).toLocaleString()}<br>
+                    Fecha corte: ${metadata.fechaCorte}<br>
+                    Versión: ${metadata.version || 1}
+                </div>`;
+            }
+
+            historyContentDiv.innerHTML = html;
+
+        } catch (error) {
+            console.error("Error loading historical metrics:", error);
+            historyContentDiv.innerHTML = '<div class="empty-state" style="color:var(--err);">Error cargando métricas históricas</div>';
+        }
+    }
+
+    // Helper functions for historical metrics
+    function getClusterLabelHistorical(cluster) {
+        const labels = {
+            'comprometidos_puntuales': '🟢 Comprometidos Puntuales',
+            'comprometidos_tardones': '🟡 Comprometidos Tardones',
+            'intermitentes_puntuales': '🟠 Intermitentes Puntuales',
+            'en_riesgo': '🔴 En Riesgo',
+            'inactivos': '⚫ Inactivos',
+            'otros': '⚪ Otros'
+        };
+        return labels[cluster] || cluster;
+    }
+
+    function getClusterColorHistorical(cluster) {
+        const colors = {
+            'comprometidos_puntuales': '#2dba6f',
+            'comprometidos_tardones': '#F5C518',
+            'intermitentes_puntuales': '#C4703A',
+            'en_riesgo': '#e03c3c',
+            'inactivos': '#8d8478',
+            'otros': '#4A8FA8'
+        };
+        return colors[cluster] || colors.otros;
     }
 
     // Helper function to format date

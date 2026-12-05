@@ -2392,14 +2392,7 @@
     <canvas id="confetti"></canvas>
 
     <script type="module">
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
       import {
-        getAuth,
-        onAuthStateChanged,
-        signOut,
-      } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-      import {
-        getFirestore,
         doc,
         getDoc,
         setDoc,
@@ -2435,20 +2428,8 @@
         toDateOnlyString,
       } from "../assets/js/member-tenure.js";
 
-      const firebaseConfig = {
-        apiKey: "AIzaSyDLl5CLvdaSzZ_K6VXrlJzm4VvN9HQouJo",
-        authDomain: "luxto-nsp.firebaseapp.com",
-        projectId: "luxto-nsp",
-        storageBucket: "luxto-nsp.firebasestorage.app",
-        messagingSenderId: "3542836325",
-        appId: "1:3542836325:web:cf65cd50edcc431500d28c",
-        databaseURL: "https://luxto-nsp-default-rtdb.firebaseio.com",
-      };
-
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      const db = getFirestore(app);
-      const rtdb = getDatabase(app); // Realtime Database for asamblea module only
+      // Use shared Firebase init
+      import { auth, db, rtdb, onAuthStateChanged, signOut } from '../assets/js/firebase-init.js';
 
       let usuarioActual = null;
       let nombreActual = "";
@@ -2477,6 +2458,7 @@
 
         // Definir enlaces según matriz de permisos (sin duplicados)
         const links = [
+          { href: "metricas.html", label: "Métricas", roles: ["coordinador", "servidor", "apoyo"] },
           { href: "planificacion.html", label: "Planificación", roles: ["coordinador", "servidor", "apoyo"] },
           { href: "tomar-asistencia.html", label: "Tomar Asistencia", roles: ["coordinador", "servidor", "apoyo"] },
           { href: "tablas.html", label: "Tablas Dinámicas", roles: ["coordinador", "servidor", "apoyo"] },

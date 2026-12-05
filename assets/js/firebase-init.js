@@ -3,11 +3,13 @@
  * Cargar ANTES de cualquier otro módulo (admin, proyector, asamblea)
  */
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {
   getAuth,
   onAuthStateChanged,
-  signOut
+  signOut,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
   getFirestore,
@@ -22,6 +24,7 @@ import {
   orderBy,
   limit,
   getDocs,
+  onSnapshot,
   serverTimestamp as fsServerTimestamp,
   writeBatch,
   runTransaction
@@ -50,10 +53,28 @@ const firebaseConfig = {
   databaseURL: "https://luxto-nsp-default-rtdb.firebaseio.com"
 };
 
-const app = initializeApp(firebaseConfig);
+// Avoid duplicate app initialization
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const fsdb = getFirestore(app);
-export const db = fsdb; // alias for compatibility
+export const db = getFirestore(app);
+// Alias legado para código que usa 'fsdb' (asamblea-engine, proyector-engine, admin)
+export const fsdb = db;
+
+// Inicializar compat SDK (cargado via <script> en el HTML) con la misma config
+if (typeof window !== 'undefined' && window.firebase) {
+  try {
+    window.firebase.initializeApp(firebaseConfig);
+  } catch (e) {
+    // Ya inicializada, ignorar
+  }
+}
+
+// Resolves to null on modular-only pages instead of polling for an unused compat SDK.
+export const compatDb = Promise.resolve(
+  typeof window !== 'undefined' && window.firebase?.apps?.length
+    ? window.firebase.firestore()
+    : null
+);
 export const rtdb = getDatabase(app);
 
 /* ── Helpers seguros ───────────────────────────────────────── */
@@ -193,9 +214,12 @@ export {
   where,
   orderBy,
   getDocs,
+  onSnapshot,
   fsServerTimestamp,
   writeBatch,
   // Auth
   onAuthStateChanged,
-  signOut
+  signOut,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail
 };
