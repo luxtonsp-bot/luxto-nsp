@@ -5,7 +5,9 @@ on:
     branches: [main]
     paths:
       - 'assets/js/**'
+      - 'assets/css/**'
       - '*.html'
+      - 'pages/**'
       - 'firestore.rules'
       - 'database.rules.json'
       - '.github/workflows/**'
@@ -13,7 +15,9 @@ on:
     branches: [main]
     paths:
       - 'assets/js/**'
+      - 'assets/css/**'
       - '*.html'
+      - 'pages/**'
       - 'firestore.rules'
       - 'database.rules.json'
       - '.github/workflows/**'
