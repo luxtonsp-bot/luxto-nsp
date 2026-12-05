@@ -282,6 +282,14 @@
   display: block;
 }
 
+.tabla-maestra {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  min-width: 1500px;
+}
+
 .table-sticky-header .tabla-maestra {
   table-layout: fixed;
   margin: 0;
@@ -289,14 +297,6 @@
 
 .table-sticky-header th {
   pointer-events: auto;
-}
-
-.tabla-maestra {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 12px;
-  min-width: 1500px;
 }
 
 .tabla-maestra thead {
@@ -907,7 +907,7 @@
 }
 
 .cal-modal-title,
-#sugModalTitle {
+.sug-modal-title {
   font-family: 'Lora', serif;
   font-size: 20px;
   font-weight: 600;
