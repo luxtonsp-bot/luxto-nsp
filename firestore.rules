@@ -260,5 +260,32 @@ service cloud.firestore {
       allow create, update: if isCoordinator();
       allow delete: if false;
     }
+
+    // RANKING GLOBAL (acumulado histórico)
+    match /rankingGlobal/{uid} {
+      allow read: if isStaff();
+      allow create, update: if isCoordinator();
+      allow delete: if false;
+    }
+
+    // SUGERENCIAS DE CALENDARIO (planificacion_sugerencias)
+    match /planificacion_sugerencias/{fecha} {
+      allow read: if isStaff();
+      allow create: if isStaff()
+        && request.resource.data.keys().hasOnly(['fecha', 'temas', 'notas', 'estado', 'creadaPor', 'creadaEn', 'actualizadaEn'])
+        && request.resource.data.fecha == fecha
+        && request.resource.data.estado in ['sugerida', 'confirmada', 'archivada'];
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['temas', 'notas', 'estado', 'actualizadaEn', 'usadaEnPlanificacion', 'usadaEnPlanificacionEn'])
+        && request.resource.data.estado in ['sugerida', 'confirmada', 'archivada'];
+      allow delete: if isCoordinator();
+    }
+
+    // MÉTRICAS DASHBOARD HISTÓRICO
+    match /historico/{anio}/metricas_dashboard/{docId} {
+      allow read: if isAuth();
+      allow create, update: if isCoordinator();
+      allow delete: if false;
+    }
   }
 }

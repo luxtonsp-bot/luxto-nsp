@@ -10,13 +10,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/portal.css">
     <!-- Firebase imports (same as other pages) -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+    <script src="../assets/vendor/firebase-compat/firebase-app-compat.js"></script>
+    <script src="../assets/vendor/firebase-compat/firebase-auth-compat.js"></script>
+    <script src="../assets/vendor/firebase-compat/firebase-firestore-compat.js"></script>
     <!-- html2canvas para imagen HD (scale 4x) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <!-- Shared permissions module -->
     <script type="module" src="../assets/js/auth-permissions.js"></script>
+    <!-- Calendar engine para notificaciones de sugerencias -->
+    <script type="module">
+      import { checkAndShowPlanificacionNotification, markSuggestionsUsedOnSave } from '../assets/js/calendar-engine.js';
+      window.CalendarIntegration = { checkAndShowPlanificacionNotification, markSuggestionsUsedOnSave };
+    </script>
     <style>
         /* Additional styles for planificacion */
         .saturday-selector {
@@ -703,6 +708,11 @@
             // Mostrar preview card
             document.getElementById('previewCard').style.display = 'block';
             await generateAndDisplayPreview();
+
+            // Verificar sugerencias del calendario
+            if (window.CalendarIntegration?.checkAndShowPlanificacionNotification) {
+              await window.CalendarIntegration.checkAndShowPlanificacionNotification(dateStr, toast);
+            }
         } catch (error) {
             console.error("Error loading assembly data:", error);
             toast('Error cargando datos', 'err');
@@ -735,6 +745,12 @@
                 esquema: esquema,
                 actualizadoEn: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
+
+            // Marcar sugerencias del calendario como usadas
+            if (window.CalendarIntegration?.markSuggestionsUsedOnSave) {
+              await window.CalendarIntegration.markSuggestionsUsedOnSave(selectedSaturdayDate);
+            }
+
             toast('Planificación guardada ✓', 'ok');
             // Generate preview after saving
             await generateAndDisplayPreview();
